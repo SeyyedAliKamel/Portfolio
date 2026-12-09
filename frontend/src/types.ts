@@ -135,6 +135,9 @@ export interface PublicPortfolioCard {
 }
 
 export interface DiscoverResponse {
+  total_portfolios: number
+  public_portfolios: number
+  open_to_job_count: number
   most_visited: PublicPortfolioCard[]
   open_to_job: PublicPortfolioCard[]
   recently_added: PublicPortfolioCard[]

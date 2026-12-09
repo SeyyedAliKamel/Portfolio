@@ -128,6 +128,9 @@ class PublicPortfolioCard(BaseModel):
 
 
 class DiscoverResponse(BaseModel):
+    total_portfolios: int = 0
+    public_portfolios: int = 0
+    open_to_job_count: int = 0
     most_visited: List[PublicPortfolioCard]
     open_to_job: List[PublicPortfolioCard]
     recently_added: List[PublicPortfolioCard]

@@ -66,17 +66,45 @@ export function HomePage({ onNavigate }: HomePageProps) {
         <p className="mb-6 max-w-3xl text-sm leading-relaxed text-[var(--muted)] md:text-base">
           {t('heroSub')}
         </p>
-        <div className="flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => onNavigate(user ? 'dashboard' : 'auth')}
-            className="brutal-btn-primary px-5 py-2.5 text-sm"
-          >
-            {t('createPortfolioCta')}
-          </button>
-          <a href="#discover-feed" className="brutal-btn px-5 py-2.5 text-sm font-bold">
-            {t('browseCta')}
-          </a>
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => onNavigate(user ? 'dashboard' : 'auth')}
+              className="brutal-btn-primary px-5 py-2.5 text-sm"
+            >
+              {t('createPortfolioCta')}
+            </button>
+            <a href="#discover-feed" className="brutal-btn px-5 py-2.5 text-sm font-bold">
+              {t('browseCta')}
+            </a>
+          </div>
+
+          {data && (
+            <div
+              data-testid="portfolio-counter"
+              className="grid grid-cols-3 border-2 border-[var(--border)] bg-[var(--bg)]"
+            >
+              <div className="border-e border-[var(--border-subtle)] px-4 py-2 text-center">
+                <div className="font-mono text-xl font-extrabold">{data.total_portfolios}</div>
+                <div className="text-[11px] font-semibold text-[var(--muted)]">
+                  {t('totalPortfoliosLabel')}
+                </div>
+              </div>
+              <div className="border-e border-[var(--border-subtle)] px-4 py-2 text-center">
+                <div className="font-mono text-xl font-extrabold">{data.public_portfolios}</div>
+                <div className="text-[11px] font-semibold text-[var(--muted)]">
+                  {t('publicPortfoliosLabel')}
+                </div>
+              </div>
+              <div className="px-4 py-2 text-center">
+                <div className="font-mono text-xl font-extrabold">{data.open_to_job_count}</div>
+                <div className="text-[11px] font-semibold text-[var(--muted)]">
+                  {t('openToJobCountLabel')}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 

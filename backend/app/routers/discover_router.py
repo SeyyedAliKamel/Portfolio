@@ -61,6 +61,7 @@ def discover(
 ):
     ym = current_year_month()
     with get_db() as conn:
+        total_portfolios = conn.execute("SELECT COUNT(*) AS cnt FROM portfolios").fetchone()["cnt"]
         public_rows = conn.execute(
             """
             SELECT p.*, u.username, COALESCE(m.views, 0) AS monthly_views
@@ -72,6 +73,9 @@ def discover(
             """,
             (ym,),
         ).fetchall()
+
+    public_portfolios = len(public_rows)
+    open_to_job_count = sum(1 for r in public_rows if r["open_to_job"] == 1)
 
     most_visited_rows = sorted(
         public_rows,
@@ -96,6 +100,9 @@ def discover(
         search_results = [_row_to_card(r) for r in filtered]
 
     return DiscoverResponse(
+        total_portfolios=total_portfolios,
+        public_portfolios=public_portfolios,
+        open_to_job_count=open_to_job_count,
         most_visited=[_row_to_card(r) for r in most_visited_rows],
         open_to_job=[_row_to_card(r) for r in open_to_job_rows],
         recently_added=[_row_to_card(r) for r in recent_rows],
