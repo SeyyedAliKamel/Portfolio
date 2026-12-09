@@ -276,7 +276,7 @@ export function DashboardPage() {
       case 'aurora':
         return {
           icon: <Waves size={16} />,
-          bg: 'linear-gradient(120deg, #064e3b, #0e7490, #4c1d95)',
+          bg: 'radial-gradient(ellipse at 30% 35%, rgba(16,185,129,0.55), transparent 55%), radial-gradient(ellipse at 72% 60%, rgba(34,211,238,0.45), transparent 55%), radial-gradient(ellipse at 55% 45%, rgba(139,92,246,0.32), transparent 50%), #000000',
           accent: '#34d399',
         }
       case 'glows':

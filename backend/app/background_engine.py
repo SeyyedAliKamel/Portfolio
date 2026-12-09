@@ -229,16 +229,39 @@ def _animation_markup(anim_id: str) -> str:
     if anim_id == "aurora":
         return """
 <style>
-  #portfolio-bg-layer { background: #040814; overflow: hidden; }
+  #portfolio-bg-layer { background: #000000; overflow: hidden; }
   .pbg-aur {
-    position: absolute; width: 140%; height: 55%; left: -20%; filter: blur(65px);
-    opacity: 0.55; mix-blend-mode: screen; border-radius: 999px !important;
+    position: absolute; left: -15%; width: 130%; height: 30%;
+    filter: blur(48px); opacity: 0.65; mix-blend-mode: screen;
+    border-radius: 50% 50% 45% 55% !important;
   }
-  .pbg-aur-1 { top: -15%; background: linear-gradient(90deg, #06b6d4, #10b981, #3b82f6); animation: pbg-a1 14s ease-in-out infinite alternate; }
-  .pbg-aur-2 { top: 10%; background: linear-gradient(90deg, #8b5cf6, #22d3ee, #34d399); animation: pbg-a2 18s ease-in-out infinite alternate; }
-  .pbg-aur-3 { bottom: -18%; background: linear-gradient(90deg, #059669, #6366f1, #06b6d4); animation: pbg-a1 22s ease-in-out infinite alternate-reverse; }
-  @keyframes pbg-a1 { 0% { transform: translate(-8%, 0) rotate(-4deg) scale(1); } 100% { transform: translate(8%, 12%) rotate(6deg) scale(1.12); } }
-  @keyframes pbg-a2 { 0% { transform: translate(6%, 8%) rotate(5deg); } 100% { transform: translate(-8%, -6%) rotate(-5deg); } }
+  .pbg-aur-1 {
+    top: 6%;
+    background: linear-gradient(95deg, transparent 5%, rgba(16,185,129,0.85) 30%, rgba(34,211,238,0.85) 55%, rgba(139,92,246,0.55) 78%, transparent 95%);
+    animation: pbg-a1 13s ease-in-out infinite alternate;
+  }
+  .pbg-aur-2 {
+    top: 22%;
+    height: 24%;
+    background: linear-gradient(105deg, transparent 10%, rgba(52,211,153,0.7) 28%, rgba(6,182,212,0.8) 52%, rgba(168,85,247,0.6) 74%, transparent 92%);
+    animation: pbg-a2 17s ease-in-out infinite alternate;
+  }
+  .pbg-aur-3 {
+    top: 42%;
+    height: 20%;
+    opacity: 0.4;
+    background: linear-gradient(85deg, transparent 15%, rgba(16,185,129,0.65) 45%, rgba(56,189,248,0.6) 70%, transparent 90%);
+    animation: pbg-a1 21s ease-in-out infinite alternate-reverse;
+  }
+  @keyframes pbg-a1 {
+    0% { transform: translate(-6%, -2%) skewX(-12deg) scaleY(0.92); }
+    50% { transform: translate(4%, 4%) skewX(8deg) scaleY(1.1); }
+    100% { transform: translate(8%, -3%) skewX(-6deg) scaleY(1); }
+  }
+  @keyframes pbg-a2 {
+    0% { transform: translate(7%, 3%) skewX(10deg) scaleY(1.05); }
+    100% { transform: translate(-7%, -4%) skewX(-10deg) scaleY(0.9); }
+  }
 </style>
 <div id="portfolio-bg-layer">
   <div class="pbg-aur pbg-aur-1"></div>
