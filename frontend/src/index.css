@@ -20,6 +20,10 @@ html[data-theme='dark'] {
   --glare-text: #e0f2fe;
   --glare-bg: #0f172a;
   --glare-shadow: rgba(56, 189, 248, 0.35);
+  --radius: 0px;
+  --radius-btn: 0px;
+  --border-w: 2px;
+  --box-shadow: 4px 4px 0 var(--shadow);
 }
 
 html[data-theme='light'] {
@@ -33,12 +37,16 @@ html[data-theme='light'] {
   --shadow: #a1a1aa;
   --invert-bg: #18181b;
   --invert-fg: #fafafa;
-  --grid-line: rgba(0, 0, 0, 0.045);
+  --grid-line: rgba(0, 0, 0, 0.05);
   --scan-glow: rgba(0, 0, 0, 0.04);
   --glare-accent: #0284c7;
   --glare-text: #ffffff;
   --glare-bg: #0369a1;
   --glare-shadow: rgba(2, 132, 199, 0.35);
+  --radius: 2px;
+  --radius-btn: 2px;
+  --border-w: 1.5px;
+  --box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
 }
 
 html[data-theme='cyber'] {
@@ -52,12 +60,16 @@ html[data-theme='cyber'] {
   --shadow: #0284c7;
   --invert-bg: #22d3ee;
   --invert-fg: #060b19;
-  --grid-line: rgba(34, 211, 238, 0.07);
-  --scan-glow: rgba(34, 211, 238, 0.08);
+  --grid-line: rgba(34, 211, 238, 0.08);
+  --scan-glow: rgba(34, 211, 238, 0.1);
   --glare-accent: #f472b6;
   --glare-text: #fdf2f8;
   --glare-bg: #831843;
   --glare-shadow: rgba(244, 114, 182, 0.4);
+  --radius: 0px;
+  --radius-btn: 0px;
+  --border-w: 2px;
+  --box-shadow: 0 0 18px rgba(34, 211, 238, 0.2), 4px 4px 0 var(--shadow);
 }
 
 html[data-theme='acid'] {
@@ -71,12 +83,16 @@ html[data-theme='acid'] {
   --shadow: #4d7c0f;
   --invert-bg: #bef264;
   --invert-fg: #0a0d08;
-  --grid-line: rgba(190, 242, 100, 0.065);
-  --scan-glow: rgba(190, 242, 100, 0.075);
+  --grid-line: rgba(190, 242, 100, 0.075);
+  --scan-glow: rgba(190, 242, 100, 0.08);
   --glare-accent: #38bdf8;
   --glare-text: #f0f9ff;
   --glare-bg: #0c4a6e;
   --glare-shadow: rgba(56, 189, 248, 0.4);
+  --radius: 0px;
+  --radius-btn: 0px;
+  --border-w: 3px;
+  --box-shadow: 6px 6px 0 var(--shadow);
 }
 
 html[data-theme='violet'] {
@@ -91,11 +107,15 @@ html[data-theme='violet'] {
   --invert-bg: #c084fc;
   --invert-fg: #0d0815;
   --grid-line: rgba(192, 132, 252, 0.07);
-  --scan-glow: rgba(192, 132, 252, 0.08);
+  --scan-glow: rgba(192, 132, 252, 0.09);
   --glare-accent: #fbbf24;
   --glare-text: #fffbeb;
   --glare-bg: #78350f;
   --glare-shadow: rgba(251, 191, 36, 0.42);
+  --radius: 14px;
+  --radius-btn: 10px;
+  --border-w: 1.5px;
+  --box-shadow: 0 10px 28px rgba(126, 34, 206, 0.28);
 }
 
 html[data-theme='bauhaus'] {
@@ -109,16 +129,20 @@ html[data-theme='bauhaus'] {
   --shadow: #1d4ed8;
   --invert-bg: #dc2626;
   --invert-fg: #ffffff;
-  --grid-line: rgba(29, 78, 216, 0.06);
-  --scan-glow: rgba(234, 179, 8, 0.09);
+  --grid-line: rgba(29, 78, 216, 0.07);
+  --scan-glow: rgba(234, 179, 8, 0.11);
   --glare-accent: #1d4ed8;
   --glare-text: #ffffff;
   --glare-bg: #1e40af;
   --glare-shadow: rgba(29, 78, 216, 0.38);
+  --radius: 8px;
+  --radius-btn: 999px;
+  --border-w: 2.5px;
+  --box-shadow: 6px 6px 0 var(--shadow);
 }
 
 * {
-  border-radius: 0 !important;
+  border-radius: 0;
 }
 
 body {
@@ -131,18 +155,20 @@ body {
 
 .brutal-box {
   background-color: var(--surface);
-  border: 2px solid var(--border);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius);
 }
 
 .brutal-shadow {
-  box-shadow: 4px 4px 0 var(--shadow);
+  box-shadow: var(--box-shadow);
 }
 
 .brutal-btn {
-  border: 2px solid var(--border);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius-btn);
   background-color: var(--bg);
   color: var(--fg);
-  transition: transform 0.1s ease, background-color 0.12s ease, color 0.12s ease;
+  transition: transform 0.1s ease, background-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease;
 }
 
 .brutal-btn:hover {
@@ -151,11 +177,12 @@ body {
 }
 
 .brutal-btn-primary {
-  border: 2px solid var(--border);
+  border: var(--border-w) solid var(--border);
+  border-radius: var(--radius-btn);
   background-color: var(--invert-bg);
   color: var(--invert-fg);
   font-weight: 700;
-  transition: opacity 0.12s ease, transform 0.1s ease;
+  transition: opacity 0.12s ease, transform 0.1s ease, box-shadow 0.12s ease;
 }
 
 .brutal-btn-primary:hover {
@@ -166,7 +193,8 @@ body {
   width: 100%;
   background-color: var(--bg);
   color: var(--fg);
-  border: 2px solid var(--border-subtle);
+  border: var(--border-w) solid var(--border-subtle);
+  border-radius: var(--radius);
   padding: 0.625rem 0.75rem;
   outline: none;
   transition: border-color 0.12s ease;
@@ -285,16 +313,57 @@ body {
   animation: grid-drift 18s linear infinite;
 }
 
+html[data-theme='light'] .bg-animated-grid {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.14) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+html[data-theme='violet'] .bg-animated-grid {
+  background-image:
+    radial-gradient(circle at 20% 25%, rgba(192, 132, 252, 0.16), transparent 45%),
+    radial-gradient(circle at 80% 75%, rgba(244, 114, 182, 0.12), transparent 42%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+}
+
+html[data-theme='bauhaus'] .bg-animated-grid {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(29, 78, 216, 0.045) 0px,
+    rgba(29, 78, 216, 0.045) 2px,
+    transparent 2px,
+    transparent 24px
+  );
+  background-size: 34px 34px;
+}
+
+html[data-theme='cyber'] h1,
+html[data-theme='cyber'] h2,
+html[data-theme='acid'] h1,
+html[data-theme='acid'] h2 {
+  letter-spacing: 0.02em;
+}
+
+html[data-theme='violet'] .brutal-box,
+html[data-theme='violet'] .brutal-btn,
+html[data-theme='violet'] .brutal-btn-primary,
+html[data-theme='violet'] .brutal-input {
+  backdrop-filter: blur(8px);
+}
+
 .bg-scanline {
   background: linear-gradient(to bottom, transparent, var(--scan-glow), transparent);
   animation: scan-beam 9s ease-in-out infinite;
 }
 
 .bg-float-slow {
+  border-radius: var(--radius);
   animation: float-plate 14s ease-in-out infinite;
 }
 
 .bg-float-reverse {
+  border-radius: var(--radius);
   animation: float-plate-rev 17s ease-in-out infinite;
 }
 
@@ -322,7 +391,8 @@ body {
 .brutal-glare-btn {
   position: relative;
   overflow: hidden;
-  border: 2px solid var(--glare-accent);
+  border: var(--border-w) solid var(--glare-accent);
+  border-radius: var(--radius-btn);
   background-color: var(--glare-bg);
   color: var(--glare-text);
   font-weight: 800;

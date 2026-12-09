@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   ArrowDown,
   ArrowUp,
@@ -9,6 +9,9 @@ import {
   FileText,
   Globe,
   Lock,
+  Maximize2,
+  Minimize2,
+  Minus,
   Plus,
   RefreshCw,
   Save,
@@ -27,21 +30,34 @@ import type {
   Portfolio,
   PortfolioUpdatePayload,
   TemplateId,
+  Theme,
 } from '../types'
 
 const MAX_RESUME_BYTES = 5 * 1024 * 1024
 
+const THEME_TO_TEMPLATE: Record<Theme, TemplateId> = {
+  dark: 'brutalist-grid',
+  light: 'resume-minimal',
+  cyber: 'cyber-terminal',
+  acid: 'acid-brutal',
+  violet: 'editorial-split',
+  bauhaus: 'bauhaus-pop',
+}
+
 export function DashboardPage() {
-  const { t, lang } = useApp()
+  const { t, lang, theme } = useApp()
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null)
   const [templates, setTemplates] = useState<HtmlTemplateMeta[]>([])
   const [form, setForm] = useState<PortfolioUpdatePayload | null>(null)
   const [previewHtml, setPreviewHtml] = useState('')
+  const [previewSyncing, setPreviewSyncing] = useState(false)
+  const [previewWindow, setPreviewWindow] = useState<'minimized' | 'open' | 'maximized'>('open')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [copiedUrl, setCopiedUrl] = useState(false)
+  const prevThemeRef = useRef<Theme>(theme)
 
   useEffect(() => {
     Promise.all([api.getMyPortfolio(), api.getTemplates()])
@@ -70,6 +86,33 @@ export function DashboardPage() {
       .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load dashboard'))
       .finally(() => setLoading(false))
   }, [])
+
+  // Sync matching template when user switches theme
+  useEffect(() => {
+    if (prevThemeRef.current === theme) return
+    prevThemeRef.current = theme
+    setForm((prev) => {
+      if (!prev || prev.html_mode !== 'template') return prev
+      const mapped = THEME_TO_TEMPLATE[theme]
+      return mapped && prev.template_id !== mapped ? { ...prev, template_id: mapped } : prev
+    })
+  }, [theme])
+
+  // Auto-update preview whenever form text, sections, links, html_mode, template_id, or theme changes
+  useEffect(() => {
+    if (!form) return
+    setPreviewSyncing(true)
+    const timer = window.setTimeout(() => {
+      api
+        .previewPortfolio(form)
+        .then((res) => setPreviewHtml(res.html))
+        .catch(() => {
+          // ignore transient preview error
+        })
+        .finally(() => setPreviewSyncing(false))
+    }, 260)
+    return () => window.clearTimeout(timer)
+  }, [form, theme])
 
   if (loading || !portfolio || !form) {
     return (
@@ -632,30 +675,78 @@ export function DashboardPage() {
         )}
       </section>
 
-      {/* Live Preview */}
-      <section className="brutal-box space-y-4 p-5 md:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--border)] pb-2">
-          <h2 className="flex items-center gap-2 text-lg font-extrabold">
-            <Eye size={18} />
-            <span>{t('previewTitle')}</span>
-          </h2>
-          <button
-            type="button"
-            onClick={() => void refreshPreview(form)}
-            className="brutal-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold"
-          >
-            <RefreshCw size={14} />
-            <span>{t('refreshPreview')}</span>
-          </button>
-        </div>
+      {/* Floating Chat-Like Live Preview Popup */}
+      {previewWindow === 'minimized' ? (
+        <button
+          type="button"
+          onClick={() => setPreviewWindow('open')}
+          className="brutal-glare-btn fixed bottom-5 end-5 z-50 inline-flex items-center gap-2 px-4 py-3 text-xs font-extrabold shadow-lg"
+        >
+          <span className="h-2.5 w-2.5 animate-pulse bg-[var(--glare-accent)]" />
+          <Eye size={16} />
+          <span>{t('previewTitle')}</span>
+        </button>
+      ) : (
+        <div
+          className={`brutal-box brutal-shadow fixed z-50 flex flex-col overflow-hidden ${
+            previewWindow === 'maximized'
+              ? 'inset-3 md:inset-6'
+              : 'bottom-4 end-4 h-[520px] w-[min(94vw,470px)]'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2 border-b-2 border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <Eye size={15} />
+              <span className="truncate text-xs font-extrabold">{t('previewTitle')}</span>
+              {previewSyncing && (
+                <span className="font-mono text-[10px] text-[var(--muted)]">
+                  ({t('previewUpdating')})
+                </span>
+              )}
+            </div>
 
-        <iframe
-          title="Portfolio Live Preview"
-          srcDoc={previewHtml}
-          sandbox="allow-scripts allow-same-origin"
-          className="h-[540px] w-full border-2 border-[var(--border)] bg-white"
-        />
-      </section>
+            <div className="flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                title={t('refreshPreview')}
+                onClick={() => void refreshPreview(form)}
+                className="brutal-btn p-1.5"
+              >
+                <RefreshCw size={13} className={previewSyncing ? 'animate-spin' : ''} />
+              </button>
+              <button
+                type="button"
+                title={previewWindow === 'maximized' ? t('previewRestore') : t('previewMaximize')}
+                onClick={() =>
+                  setPreviewWindow((prev) => (prev === 'maximized' ? 'open' : 'maximized'))
+                }
+                className="brutal-btn p-1.5"
+              >
+                {previewWindow === 'maximized' ? (
+                  <Minimize2 size={13} />
+                ) : (
+                  <Maximize2 size={13} />
+                )}
+              </button>
+              <button
+                type="button"
+                title={t('previewMinimize')}
+                onClick={() => setPreviewWindow('minimized')}
+                className="brutal-btn p-1.5"
+              >
+                <Minus size={13} />
+              </button>
+            </div>
+          </div>
+
+          <iframe
+            title="Portfolio Live Preview"
+            srcDoc={previewHtml}
+            sandbox="allow-scripts allow-same-origin"
+            className="w-full flex-1 bg-white"
+          />
+        </div>
+      )}
     </main>
   )
 }
