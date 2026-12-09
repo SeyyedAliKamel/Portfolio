@@ -23,7 +23,7 @@ function AppShell() {
     <div className="relative flex min-h-screen flex-col bg-[var(--bg)] text-[var(--fg)]">
       <AnimatedBackground />
       <Navbar page={page} onNavigate={setPage} />
-      <div className="relative z-10 flex-1">
+      <div className="relative flex-1">
         {page === 'home' && <HomePage onNavigate={setPage} />}
         {page === 'auth' && <AuthPage onSuccess={() => setPage('dashboard')} />}
         {page === 'dashboard' && user && <DashboardPage />}

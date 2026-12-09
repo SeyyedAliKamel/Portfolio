@@ -691,7 +691,7 @@ export function DashboardPage() {
           className={`brutal-box brutal-shadow fixed z-50 flex flex-col overflow-hidden ${
             previewWindow === 'maximized'
               ? 'inset-3 md:inset-6'
-              : 'bottom-4 end-4 h-[520px] w-[min(94vw,470px)]'
+              : 'bottom-4 end-4 h-[min(480px,calc(100vh-140px))] w-[min(94vw,470px)]'
           }`}
         >
           <div className="flex items-center justify-between gap-2 border-b-2 border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2">
