@@ -14,6 +14,12 @@ html[data-theme='dark'] {
   --shadow: #3f3f46;
   --invert-bg: #f4f4f5;
   --invert-fg: #0b0b0d;
+  --grid-line: rgba(255, 255, 255, 0.045);
+  --scan-glow: rgba(255, 255, 255, 0.045);
+  --glare-accent: #38bdf8;
+  --glare-text: #e0f2fe;
+  --glare-bg: #0f172a;
+  --glare-shadow: rgba(56, 189, 248, 0.35);
 }
 
 html[data-theme='light'] {
@@ -27,6 +33,12 @@ html[data-theme='light'] {
   --shadow: #a1a1aa;
   --invert-bg: #18181b;
   --invert-fg: #fafafa;
+  --grid-line: rgba(0, 0, 0, 0.045);
+  --scan-glow: rgba(0, 0, 0, 0.04);
+  --glare-accent: #0284c7;
+  --glare-text: #ffffff;
+  --glare-bg: #0369a1;
+  --glare-shadow: rgba(2, 132, 199, 0.35);
 }
 
 * {
@@ -141,3 +153,126 @@ body {
 .ProseMirror a {
   text-decoration: underline;
 }
+
+/* Background Animations */
+@keyframes grid-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(32px, 32px, 0);
+  }
+}
+
+@keyframes scan-beam {
+  0% {
+    transform: translateY(-20vh);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110vh);
+    opacity: 0;
+  }
+}
+
+@keyframes float-plate {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(14px, -18px, 0) rotate(2deg);
+  }
+}
+
+@keyframes float-plate-rev {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(-16px, 14px, 0) rotate(-2deg);
+  }
+}
+
+.bg-animated-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  animation: grid-drift 18s linear infinite;
+}
+
+.bg-scanline {
+  background: linear-gradient(to bottom, transparent, var(--scan-glow), transparent);
+  animation: scan-beam 9s ease-in-out infinite;
+}
+
+.bg-float-slow {
+  animation: float-plate 14s ease-in-out infinite;
+}
+
+.bg-float-reverse {
+  animation: float-plate-rev 17s ease-in-out infinite;
+}
+
+/* Eye-catching Glare Login/Register Button */
+@keyframes glare-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  45%,
+  100% {
+    transform: translateX(240%) skewX(-22deg);
+  }
+}
+
+@keyframes glare-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 var(--glare-shadow), 3px 3px 0 var(--glare-accent);
+  }
+  50% {
+    box-shadow: 0 0 18px 2px var(--glare-shadow), 3px 3px 0 var(--glare-accent);
+  }
+}
+
+.brutal-glare-btn {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid var(--glare-accent);
+  background-color: var(--glare-bg);
+  color: var(--glare-text);
+  font-weight: 800;
+  animation: glare-pulse 2.8s ease-in-out infinite;
+  transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+.brutal-glare-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.42),
+    rgba(125, 211, 252, 0.55),
+    transparent
+  );
+  animation: glare-sweep 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.brutal-glare-btn:hover {
+  transform: translate(-1px, -1px);
+  background-color: var(--glare-accent);
+  color: #09090b;
+}
+

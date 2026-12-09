@@ -176,7 +176,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </div>
           </section>
 
-          {/* Currently Open to Job */}
+          {/* Currently Open to Job (Compact Cards) */}
           <section className="space-y-4">
             <div className="flex items-center justify-between border-b-2 border-[var(--border)] pb-2">
               <h2 className="flex items-center gap-2 text-xl font-extrabold">
@@ -185,14 +185,14 @@ export function HomePage({ onNavigate }: HomePageProps) {
               </h2>
               <span className="font-mono text-xs">{data.open_to_job.length}</span>
             </div>
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
               {data.open_to_job.map((card) => (
-                <PortfolioCard key={card.user_id} card={card} />
+                <PortfolioCard key={card.user_id} card={card} compact />
               ))}
             </div>
           </section>
 
-          {/* Recently Added */}
+          {/* Recently Added (Compact Cards) */}
           <section className="space-y-4">
             <div className="flex items-center justify-between border-b-2 border-[var(--border)] pb-2">
               <h2 className="flex items-center gap-2 text-xl font-extrabold">
@@ -201,9 +201,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
               </h2>
               <span className="font-mono text-xs">{data.recently_added.length}</span>
             </div>
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
               {data.recently_added.map((card) => (
-                <PortfolioCard key={card.user_id} card={card} />
+                <PortfolioCard key={card.user_id} card={card} compact />
               ))}
             </div>
           </section>

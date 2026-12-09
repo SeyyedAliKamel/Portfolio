@@ -86,6 +86,10 @@ export const translations = {
     noSectionsYet: 'هنوز بخش متنی اضافه نکرده‌اید. روی «افزودن متن جدید» کلیک کنید.',
     noLinksYet: 'هنوز لینکی اضافه نشده است.',
     freeBadge: 'نسخه دمو رایگان',
+    footerAbout: 'پلتفرم نمایشی ساخت و میزبانی پورتفولیو با فرم، ویرایشگر متن پیشرفته و کد HTML دلخواه.',
+    footerLinksTitle: 'دسترسی سریع',
+    footerDemoTitle: 'حساب آزمایشی و زیرساخت',
+    footerStackNote: 'FastAPI + React + Docker · ذخیره‌سازی متمرکز در پوشه data',
   },
   en: {
     brand: 'PORTFOLIO // SYS',
@@ -174,6 +178,10 @@ export const translations = {
     noSectionsYet: 'No custom sections yet. Click "Add new text" to create one.',
     noLinksYet: 'No links added yet.',
     freeBadge: 'FREE DEMO',
+    footerAbout: 'Demonstration portfolio builder platform supporting structured forms, rich text sections, PDF resumes, and custom HTML.',
+    footerLinksTitle: 'Quick Links',
+    footerDemoTitle: 'Demo & Stack',
+    footerStackNote: 'FastAPI + React + Docker · Unified data/ folder',
   },
 } as const
 

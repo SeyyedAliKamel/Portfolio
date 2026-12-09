@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { AnimatedBackground } from './components/AnimatedBackground'
+import { Footer } from './components/Footer'
 import { Navbar } from './components/Navbar'
 import { AppProvider, useApp } from './context/AppContext'
 import { AuthPage } from './pages/AuthPage'
@@ -18,11 +20,15 @@ function AppShell() {
   }, [authLoading, page, user])
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
+    <div className="relative flex min-h-screen flex-col bg-[var(--bg)] text-[var(--fg)]">
+      <AnimatedBackground />
       <Navbar page={page} onNavigate={setPage} />
-      {page === 'home' && <HomePage onNavigate={setPage} />}
-      {page === 'auth' && <AuthPage onSuccess={() => setPage('dashboard')} />}
-      {page === 'dashboard' && user && <DashboardPage />}
+      <div className="relative z-10 flex-1">
+        {page === 'home' && <HomePage onNavigate={setPage} />}
+        {page === 'auth' && <AuthPage onSuccess={() => setPage('dashboard')} />}
+        {page === 'dashboard' && user && <DashboardPage />}
+      </div>
+      <Footer onNavigate={setPage} />
     </div>
   )
 }

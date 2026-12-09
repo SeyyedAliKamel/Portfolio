@@ -64,8 +64,8 @@ export function Navbar({ page, onNavigate }: NavbarProps) {
             <button
               type="button"
               onClick={() => onNavigate('auth')}
-              className={`px-3 py-1.5 text-sm font-semibold ${
-                page === 'auth' ? 'brutal-btn-primary' : 'brutal-btn'
+              className={`brutal-glare-btn px-3.5 py-1.5 text-sm ${
+                page === 'auth' ? 'ring-2 ring-[var(--glare-accent)]' : ''
               }`}
             >
               {t('navLogin')}
