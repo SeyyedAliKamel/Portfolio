@@ -32,6 +32,7 @@ import {
   Trash2,
   Upload,
   Waves,
+  X,
 } from 'lucide-react'
 import { api } from '../api/client'
 import { HtmlEditor } from '../components/HtmlEditor'
@@ -62,7 +63,9 @@ export function DashboardPage() {
   const [form, setForm] = useState<PortfolioUpdatePayload | null>(null)
   const [previewHtml, setPreviewHtml] = useState('')
   const [previewSyncing, setPreviewSyncing] = useState(false)
-  const [previewWindow, setPreviewWindow] = useState<'minimized' | 'open' | 'maximized'>('minimized')
+  const [previewWindow, setPreviewWindow] = useState<'closed' | 'minimized' | 'open' | 'maximized'>(
+    'minimized',
+  )
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
@@ -1052,6 +1055,16 @@ export function DashboardPage() {
               <RefreshCw size={14} className={previewSyncing ? 'animate-spin' : ''} />
               <span>{t('refreshPreview')}</span>
             </button>
+            {previewWindow === 'closed' && (
+              <button
+                type="button"
+                onClick={() => setPreviewWindow('open')}
+                className="brutal-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold"
+              >
+                <Eye size={14} />
+                <span>{t('previewOpenPopup')}</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setPreviewWindow('maximized')}
@@ -1072,7 +1085,7 @@ export function DashboardPage() {
       </section>
 
       {/* Floating Chat-Like Live Preview Popup */}
-      {previewWindow !== 'minimized' && (
+      {(previewWindow === 'open' || previewWindow === 'maximized') && (
         <div
           className={`brutal-box brutal-shadow fixed z-50 flex flex-col overflow-hidden ${
             previewWindow === 'maximized'
@@ -1122,6 +1135,16 @@ export function DashboardPage() {
               >
                 <Minus size={13} />
               </button>
+              <button
+                type="button"
+                data-testid="popup-close-btn"
+                title={t('previewClose')}
+                aria-label={t('previewClose')}
+                onClick={() => setPreviewWindow('closed')}
+                className="brutal-btn p-1.5"
+              >
+                <X size={13} />
+              </button>
             </div>
           </div>
 
@@ -1134,8 +1157,8 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* Always-visible floating chat-style Live Preview button while in Editor */}
-      {previewWindow !== 'maximized' && (
+      {/* Always-visible floating chat-style Live Preview button while in Editor (unless closed via X) */}
+      {(previewWindow === 'minimized' || previewWindow === 'open') && (
         <div className="fixed bottom-5 end-5 z-50">
           <button
             type="button"
