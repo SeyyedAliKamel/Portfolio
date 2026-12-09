@@ -1,8 +1,10 @@
 import {
   Check,
   Columns2,
+  Crown,
   FileText,
   Flower2,
+  Gem,
   Grid2x2,
   Shapes,
   Sunset,
@@ -11,6 +13,25 @@ import {
   Zap,
 } from 'lucide-react'
 import type { HtmlTemplateMeta, TemplateId } from '../types'
+
+function BananaIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 13c3.5-2 8.5-2 12-7 1 5-1 11-7 13-3.5 1-6-2-5-6Z" />
+      <path d="M16 6l2-2" />
+    </svg>
+  )
+}
 
 interface ThemeVisualMeta {
   icon: React.ReactNode
@@ -22,7 +43,19 @@ interface ThemeVisualMeta {
   accent: string
   accentText: string
   shadow: string
-  layout: 'grid' | 'cv' | 'split' | 'cyber' | 'bauhaus' | 'acid' | 'sakura' | 'emerald' | 'sunset'
+  layout:
+    | 'grid'
+    | 'cv'
+    | 'split'
+    | 'cyber'
+    | 'bauhaus'
+    | 'acid'
+    | 'sakura'
+    | 'emerald'
+    | 'sunset'
+    | 'banana'
+    | 'royal'
+    | 'amethyst'
 }
 
 const THEME_VISUALS: Record<TemplateId, ThemeVisualMeta> = {
@@ -134,24 +167,63 @@ const THEME_VISUALS: Record<TemplateId, ThemeVisualMeta> = {
     shadow: '#e11d48',
     layout: 'sunset',
   },
+  'banana-pop': {
+    icon: <BananaIcon size={16} />,
+    bg: '#fef9c3',
+    surface: '#ffffff',
+    fg: '#291d0a',
+    muted: '#b45309',
+    border: '#291d0a',
+    accent: '#facc15',
+    accentText: '#291d0a',
+    shadow: '#eab308',
+    layout: 'banana',
+  },
+  'royal-crimson': {
+    icon: <Crown size={16} />,
+    bg: '#18181b',
+    surface: '#27272a',
+    fg: '#f5f5f4',
+    muted: '#d4af37',
+    border: '#991b1b',
+    accent: '#991b1b',
+    accentText: '#fef3c7',
+    shadow: '#7f1d1d',
+    layout: 'royal',
+  },
+  'amethyst-velvet': {
+    icon: <Gem size={16} />,
+    bg: '#12091f',
+    surface: '#1c1030',
+    fg: '#f3e8ff',
+    muted: '#e879f9',
+    border: '#a855f7',
+    accent: '#e879f9',
+    accentText: '#12091f',
+    shadow: '#7e22ce',
+    layout: 'amethyst',
+  },
 }
 
 function MiniThemePreview({ meta }: { meta: ThemeVisualMeta }) {
-  if (meta.layout === 'sakura') {
+  if (meta.layout === 'sakura' || meta.layout === 'banana') {
     return (
       <div
         className="relative flex h-24 w-full flex-col justify-between overflow-hidden p-2.5"
-        style={{ background: 'linear-gradient(150deg, #fff5f7, #ffe4ec)' }}
+        style={{
+          background:
+            meta.layout === 'sakura'
+              ? 'linear-gradient(150deg, #fff5f7, #ffe4ec)'
+              : '#fef9c3',
+        }}
       >
-        <span className="absolute end-3 top-2 h-2.5 w-2 rounded-full bg-[#f472b6] opacity-70" />
-        <span className="absolute start-6 bottom-2 h-2 w-2 rounded-full bg-[#ec4899] opacity-50" />
         <div
-          className="flex items-center justify-between border p-2"
+          className="flex items-center justify-between border-2 p-2"
           style={{
             backgroundColor: meta.surface,
             borderColor: meta.border,
             borderRadius: '10px',
-            boxShadow: `0 4px 10px ${meta.shadow}`,
+            boxShadow: `3px 3px 0 ${meta.shadow}`,
           }}
         >
           <div className="space-y-1">
@@ -160,7 +232,7 @@ function MiniThemePreview({ meta }: { meta: ThemeVisualMeta }) {
           </div>
           <div
             className="h-6 w-6 border"
-            style={{ borderColor: meta.border, backgroundColor: '#fce7f3', borderRadius: '8px' }}
+            style={{ borderColor: meta.border, backgroundColor: meta.accent, borderRadius: '8px' }}
           />
         </div>
         <div className="flex gap-1.5">
@@ -169,6 +241,68 @@ function MiniThemePreview({ meta }: { meta: ThemeVisualMeta }) {
             className="h-3 w-10 rounded-full border"
             style={{ borderColor: meta.border, backgroundColor: meta.surface }}
           />
+        </div>
+      </div>
+    )
+  }
+
+  if (meta.layout === 'royal') {
+    return (
+      <div className="flex h-24 w-full flex-col justify-between p-2.5" style={{ backgroundColor: meta.bg }}>
+        <div
+          className="h-1 w-full"
+          style={{ background: 'linear-gradient(90deg, #991b1b, #d4af37, #991b1b)' }}
+        />
+        <div
+          className="flex items-center justify-between border p-2"
+          style={{
+            backgroundColor: meta.surface,
+            borderColor: meta.border,
+            boxShadow: `3px 3px 0 ${meta.shadow}`,
+          }}
+        >
+          <div className="space-y-1">
+            <div className="h-2 w-16" style={{ backgroundColor: meta.fg }} />
+            <div className="h-1.5 w-11" style={{ backgroundColor: meta.muted }} />
+          </div>
+          <div className="h-6 w-6 border border-[#d4af37]" style={{ backgroundColor: meta.accent }} />
+        </div>
+        <div className="grid grid-cols-3 gap-1.5">
+          <div className="h-2.5 border border-[#52525b] bg-[#202024]" />
+          <div className="h-2.5 border border-[#d4af37] bg-[#991b1b]" />
+          <div className="h-2.5 border border-[#52525b] bg-[#202024]" />
+        </div>
+      </div>
+    )
+  }
+
+  if (meta.layout === 'amethyst') {
+    return (
+      <div
+        className="flex h-24 w-full flex-col justify-between p-2.5"
+        style={{ background: 'radial-gradient(circle at top right, #2e1065, #12091f)' }}
+      >
+        <div
+          className="flex items-center justify-between border p-2"
+          style={{
+            backgroundColor: meta.surface,
+            borderColor: meta.border,
+            borderRadius: '12px 2px 12px 2px',
+            boxShadow: `0 4px 12px rgba(168,85,247,0.35)`,
+          }}
+        >
+          <div className="space-y-1">
+            <div className="h-2 w-16" style={{ backgroundColor: meta.fg }} />
+            <div className="h-1.5 w-11" style={{ backgroundColor: meta.muted }} />
+          </div>
+          <div
+            className="h-6 w-6 border"
+            style={{ borderColor: meta.accent, backgroundColor: meta.accent, borderRadius: '8px 2px 8px 2px' }}
+          />
+        </div>
+        <div className="flex gap-1.5">
+          <div className="h-3 w-12" style={{ backgroundColor: meta.border, borderRadius: '8px 2px 8px 2px' }} />
+          <div className="h-3 w-10 border" style={{ borderColor: meta.border, borderRadius: '8px 2px 8px 2px' }} />
         </div>
       </div>
     )

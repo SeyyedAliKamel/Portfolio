@@ -715,6 +715,188 @@ TEMPLATE_SUNSET_SYNTH = """<!DOCTYPE html>
 </html>"""
 
 
+TEMPLATE_BANANA_POP = """<!DOCTYPE html>
+<html lang="fa" dir="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{name}} — Banana Pop</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #fef9c3; color: #291d0a; font-family: 'Vazirmatn', sans-serif; line-height: 1.75; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+    .hero {
+      display: grid; grid-template-columns: 1fr auto; gap: 24px;
+      background: #ffffff; border: 3px solid #291d0a; border-radius: 16px;
+      padding: 28px; margin-bottom: 22px; box-shadow: 6px 6px 0 #eab308;
+    }
+    @media (max-width: 700px) { .hero { grid-template-columns: 1fr; } }
+    .avatar { width: 128px; height: 128px; object-fit: cover; border: 3px solid #291d0a; border-radius: 14px; box-shadow: 4px 4px 0 #facc15; }
+    .name { margin: 0 0 6px; font-size: clamp(28px, 4vw, 40px); font-weight: 800; color: #1c1305; }
+    .title { margin: 0 0 12px; font-size: 18px; font-weight: 700; color: #b45309; }
+    .bio { color: #57411b; margin: 0 0 18px; max-width: 65ch; }
+    .badge { display: inline-block; background: #facc15; color: #291d0a; border: 2px solid #291d0a; border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 800; margin-bottom: 10px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 16px; background: #fef08a; border: 2.5px solid #291d0a; border-radius: 12px; padding: 12px 18px; margin-bottom: 20px; font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 700; }
+    .links-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .link-btn, .resume-btn {
+      display: inline-flex; align-items: center; gap: 8px; border-radius: 999px;
+      border: 2.5px solid #291d0a; background: #ffffff; color: #291d0a;
+      padding: 9px 16px; font-size: 13px; font-weight: 800; box-shadow: 3px 3px 0 #291d0a; transition: 0.12s;
+    }
+    .link-btn:hover { background: #fde047; }
+    .resume-btn { background: #291d0a; color: #fef08a; }
+    .resume-btn:hover { background: #422e10; }
+    .sections { display: grid; gap: 18px; }
+    .section-card { background: #ffffff; border: 2.5px solid #291d0a; border-radius: 14px; padding: 22px; box-shadow: 5px 5px 0 #facc15; }
+    .section-card h2 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 2px solid #fde047; font-size: 20px; font-weight: 800; }
+    .section-body a { color: #b45309; text-decoration: underline; }
+    .section-body ul, .section-body ol { padding-inline-start: 22px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        {{open_to_job_badge}}
+        <h1 class="name">{{name}}</h1>
+        <p class="title">{{title}}</p>
+        <p class="bio">{{bio}}</p>
+        {{resume_button_html}}
+      </div>
+      <div>{{avatar_html}}</div>
+    </section>
+    <div class="meta"><span>{{phone}}</span><span>{{email}}</span><span>{{location}}</span></div>
+    <div class="links-row">{{links_html}}</div>
+    <div class="sections">{{sections_html}}</div>
+  </div>
+</body>
+</html>"""
+
+
+TEMPLATE_ROYAL_CRIMSON = """<!DOCTYPE html>
+<html lang="fa" dir="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{name}} — Royal Crimson</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; border-radius: 0 !important; }
+    body { margin: 0; background: #18181b; color: #f5f5f4; font-family: 'Vazirmatn', sans-serif; line-height: 1.75; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 32px 20px 64px; }
+    .gold-rule { height: 4px; background: linear-gradient(90deg, #991b1b, #d4af37, #991b1b); margin-bottom: 22px; }
+    .hero {
+      display: grid; grid-template-columns: 1fr auto; gap: 24px;
+      border: 2px solid #991b1b; background: linear-gradient(145deg, #27272a, #280b10);
+      padding: 28px; margin-bottom: 22px; box-shadow: 5px 5px 0 #7f1d1d, inset 0 0 0 1px rgba(212,175,55,0.28);
+    }
+    @media (max-width: 700px) { .hero { grid-template-columns: 1fr; } }
+    .avatar { width: 128px; height: 128px; object-fit: cover; border: 2px solid #d4af37; }
+    .name { margin: 0 0 6px; font-size: clamp(28px, 4vw, 42px); font-weight: 800; color: #fafaf9; }
+    .title { margin: 0 0 12px; font-size: 18px; color: #e5c158; font-weight: 700; }
+    .bio { color: #d4d4d8; margin: 0 0 18px; max-width: 66ch; }
+    .badge { display: inline-block; background: #991b1b; color: #fef3c7; border: 1px solid #d4af37; padding: 3px 10px; font-size: 12px; font-weight: 800; margin-bottom: 10px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 18px; border: 1px solid #52525b; border-inline-start: 4px solid #d4af37; background: #202024; padding: 12px 18px; margin-bottom: 20px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #e4e4e7; }
+    .links-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .link-btn, .resume-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 1.5px solid #71717a; background: #27272a; color: #f5f5f4;
+      padding: 10px 15px; font-size: 13px; font-weight: 700; transition: 0.15s;
+    }
+    .link-btn:hover { background: #991b1b; border-color: #d4af37; color: #fef3c7; }
+    .resume-btn { background: #991b1b; border-color: #d4af37; color: #fef3c7; }
+    .resume-btn:hover { background: #b91c1c; }
+    .sections { display: grid; gap: 18px; }
+    .section-card { border: 1.5px solid #3f3f46; border-top: 3px solid #991b1b; background: #202024; padding: 22px; }
+    .section-card h2 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(212,175,55,0.3); font-size: 20px; font-weight: 800; color: #e5c158; }
+    .section-body a { color: #f87171; text-decoration: underline; }
+    .section-body ul, .section-body ol { padding-inline-start: 22px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="gold-rule"></div>
+    <section class="hero">
+      <div>
+        {{open_to_job_badge}}
+        <h1 class="name">{{name}}</h1>
+        <p class="title">{{title}}</p>
+        <p class="bio">{{bio}}</p>
+        {{resume_button_html}}
+      </div>
+      <div>{{avatar_html}}</div>
+    </section>
+    <div class="meta"><span>{{phone}}</span><span>{{email}}</span><span>{{location}}</span></div>
+    <div class="links-row">{{links_html}}</div>
+    <div class="sections">{{sections_html}}</div>
+  </div>
+</body>
+</html>"""
+
+
+TEMPLATE_AMETHYST_VELVET = """<!DOCTYPE html>
+<html lang="fa" dir="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{name}} — Amethyst Velvet</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: radial-gradient(circle at top right, #2e1065 0%, #12091f 58%); color: #f3e8ff; font-family: 'Vazirmatn', sans-serif; line-height: 1.75; min-height: 100vh; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 34px 20px 64px; }
+    .hero {
+      display: grid; grid-template-columns: 1fr auto; gap: 24px;
+      background: rgba(28, 16, 48, 0.88); border: 2px solid #a855f7;
+      border-radius: 22px 4px 22px 4px; padding: 28px; margin-bottom: 22px;
+      box-shadow: 0 12px 30px rgba(168, 85, 247, 0.25);
+    }
+    @media (max-width: 700px) { .hero { grid-template-columns: 1fr; } }
+    .avatar { width: 128px; height: 128px; object-fit: cover; border: 2px solid #e879f9; border-radius: 18px 4px 18px 4px; }
+    .name { margin: 0 0 6px; font-size: clamp(28px, 4vw, 40px); font-weight: 800; color: #ffffff; }
+    .title { margin: 0 0 12px; font-size: 18px; color: #e879f9; font-weight: 700; }
+    .bio { color: #d8b4fe; margin: 0 0 18px; max-width: 65ch; }
+    .badge { display: inline-block; background: linear-gradient(90deg, #a855f7, #ec4899); color: #ffffff; border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 800; margin-bottom: 10px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 18px; border: 1.5px solid #6b21a8; border-radius: 14px 4px 14px 4px; background: #190d2b; padding: 12px 18px; margin-bottom: 20px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #e9d5ff; }
+    .links-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .link-btn, .resume-btn {
+      display: inline-flex; align-items: center; gap: 8px; border-radius: 12px 3px 12px 3px;
+      border: 1.5px solid #a855f7; background: #1f1035; color: #f3e8ff;
+      padding: 9px 15px; font-size: 13px; font-weight: 700; transition: 0.15s;
+    }
+    .link-btn:hover { background: #a855f7; color: #12091f; }
+    .resume-btn { background: linear-gradient(90deg, #a855f7, #e879f9); border-color: #e879f9; color: #12091f; font-weight: 800; }
+    .sections { display: grid; gap: 18px; }
+    .section-card { background: rgba(28, 16, 48, 0.85); border: 1.5px solid #7e22ce; border-radius: 18px 4px 18px 4px; padding: 22px; }
+    .section-card h2 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid #581c87; font-size: 20px; font-weight: 800; color: #e879f9; }
+    .section-body a { color: #e879f9; text-decoration: underline; }
+    .section-body ul, .section-body ol { padding-inline-start: 22px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        {{open_to_job_badge}}
+        <h1 class="name">{{name}}</h1>
+        <p class="title">{{title}}</p>
+        <p class="bio">{{bio}}</p>
+        {{resume_button_html}}
+      </div>
+      <div>{{avatar_html}}</div>
+    </section>
+    <div class="meta"><span>{{phone}}</span><span>{{email}}</span><span>{{location}}</span></div>
+    <div class="links-row">{{links_html}}</div>
+    <div class="sections">{{sections_html}}</div>
+  </div>
+</body>
+</html>"""
+
+
 TEMPLATES_CATALOG = [
     {
         "id": "brutalist-grid",
@@ -787,6 +969,30 @@ TEMPLATES_CATALOG = [
         "description_fa": "تم غروب مرجانی و کهربایی با کنتراست مدرن",
         "description_en": "Warm twilight coral and amber gradient accents",
         "html": TEMPLATE_SUNSET_SYNTH,
+    },
+    {
+        "id": "banana-pop",
+        "name_fa": "موزی شاد (بانانا)",
+        "name_en": "Banana Pop",
+        "description_fa": "زمینه زرد موزی شاد با حاشیه‌های قهوه‌ای تیره و کارت‌های گرد",
+        "description_en": "Sunny banana-cream palette with bold espresso borders & pills",
+        "html": TEMPLATE_BANANA_POP,
+    },
+    {
+        "id": "royal-crimson",
+        "name_fa": "سلطنتی (قرمز، خاکستری، طلایی)",
+        "name_en": "Royal Crimson & Gold",
+        "description_fa": "ترکیب باوقار زغالی، قرمز سلطنتی و رگه‌های ظریف طلایی",
+        "description_en": "Regal slate-gray & deep crimson accented with subtle gold trim",
+        "html": TEMPLATE_ROYAL_CRIMSON,
+    },
+    {
+        "id": "amethyst-velvet",
+        "name_fa": "آمیتیست بنفش (مخملی)",
+        "name_en": "Amethyst Velvet",
+        "description_fa": "بنفش مخملی عمیق با گوشه‌های مورب خاص و درخشش یاسی",
+        "description_en": "Deep velvet purple with asymmetric leaf-cut corners and orchid glow",
+        "html": TEMPLATE_AMETHYST_VELVET,
     },
 ]
 

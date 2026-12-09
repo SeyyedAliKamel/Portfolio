@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import {
   ChevronDown,
   Cpu,
+  Crown,
   Flower2,
+  Gem,
   Languages,
   LogOut,
   Moon,
@@ -18,6 +20,25 @@ import {
 import { useApp } from '../context/AppContext'
 import type { TranslationKey } from '../i18n/translations'
 import type { Theme } from '../types'
+
+function BananaIcon({ size = 13 }: { size?: number }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 13c3.5-2 8.5-2 12-7 1 5-1 11-7 13-3.5 1-6-2-5-6Z" />
+      <path d="M16 6l2-2" />
+    </svg>
+  )
+}
 
 interface NavbarProps {
   page: 'home' | 'auth' | 'dashboard'
@@ -113,6 +134,33 @@ const THEME_OPTIONS: {
     swatchAccent: '#fb7185',
     radius: '6px',
     borderW: '2.5px',
+  },
+  {
+    id: 'banana',
+    labelKey: 'themeBanana',
+    icon: <BananaIcon size={13} />,
+    swatchBg: '#fef9c3',
+    swatchAccent: '#eab308',
+    radius: '999px',
+    borderW: '2.5px',
+  },
+  {
+    id: 'royal',
+    labelKey: 'themeRoyal',
+    icon: <Crown size={13} />,
+    swatchBg: '#18181b',
+    swatchAccent: '#991b1b',
+    radius: '0px',
+    borderW: '2px',
+  },
+  {
+    id: 'amethyst',
+    labelKey: 'themeAmethyst',
+    icon: <Gem size={13} />,
+    swatchBg: '#12091f',
+    swatchAccent: '#a855f7',
+    radius: '8px 2px 8px 2px',
+    borderW: '1.5px',
   },
 ]
 

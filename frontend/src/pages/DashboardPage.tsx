@@ -6,6 +6,7 @@ import {
   Code2,
   Copy,
   Cpu,
+  Disc3,
   Eye,
   ExternalLink,
   FileText,
@@ -24,6 +25,7 @@ import {
   RefreshCw,
   Save,
   Share2,
+  Smile,
   Sparkles,
   SunMedium,
   Trash2,
@@ -61,6 +63,9 @@ const THEME_TO_TEMPLATE: Record<Theme, TemplateId> = {
   sakura: 'sakura-blossom',
   emerald: 'emerald-studio',
   sunset: 'sunset-synth',
+  banana: 'banana-pop',
+  royal: 'royal-crimson',
+  amethyst: 'amethyst-velvet',
 }
 
 export function DashboardPage() {
@@ -296,6 +301,24 @@ export function DashboardPage() {
           icon: <Flower2 size={16} />,
           bg: 'linear-gradient(150deg, #fff5f7, #fbcfe8)',
           accent: '#db2777',
+        }
+      case 'coding':
+        return {
+          icon: <Code2 size={16} />,
+          bg: '#080a0f',
+          accent: '#94a3b8',
+        }
+      case 'emojis':
+        return {
+          icon: <Smile size={16} />,
+          bg: 'linear-gradient(135deg, #1e1b4b, #312e81)',
+          accent: '#fde047',
+        }
+      case 'dvd':
+        return {
+          icon: <Disc3 size={16} />,
+          bg: '#050507',
+          accent: '#38bdf8',
         }
       default:
         return {

@@ -171,6 +171,27 @@ BG_ANIMATIONS: List[Dict[str, str]] = [
         "description_fa": "ذرات نوری صعودی و خطوط مدرن تکنولوژیک",
         "description_en": "Rising luminous motes and futuristic grid particles",
     },
+    {
+        "id": "coding",
+        "name_fa": "تایپ کد نیمه‌شفاف",
+        "name_en": "Semi-Transparent Code",
+        "description_fa": "نوشته شدن خودکار خطوط کد نیمه‌شفاف در پس‌زمینه",
+        "description_en": "Live semi-transparent monospace code typing across the backdrop",
+    },
+    {
+        "id": "emojis",
+        "name_fa": "بارش ایموجی‌های تصادفی",
+        "name_en": "Falling Random Emojis",
+        "description_fa": "بارش ایموجی‌های تصادفی و شاد در پس‌زمینه",
+        "description_en": "Playful random emojis drifting and rotating down the screen",
+    },
+    {
+        "id": "dvd",
+        "name_fa": "لوگوی جهنده DVD",
+        "name_en": "Bouncing DVD Logo",
+        "description_fa": "انیمیشن نوستالژیک لوگوی DVD با تغییر رنگ در برخورد به لبه‌ها",
+        "description_en": "Classic bouncing DVD screensaver changing color on every wall bounce",
+    },
 ]
 
 
@@ -364,6 +385,123 @@ def _animation_markup(anim_id: str) -> str:
     p.style.animationDelay = ((i % 7) * 0.9) + 's';
     l.appendChild(p);
   }
+})();
+</script>"""
+
+    if anim_id == "coding":
+        return """
+<style>
+  #portfolio-bg-layer {
+    background: #080a0f; overflow: hidden; padding: 28px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  #pbg-code-pre {
+    margin: 0; white-space: pre-wrap; word-break: break-word;
+    font-size: 13px; line-height: 1.75;
+    color: rgba(148, 163, 184, 0.22);
+  }
+  .pbg-cursor {
+    display: inline-block; width: 8px; height: 15px; vertical-align: middle;
+    background: rgba(56, 189, 248, 0.45);
+    animation: pbg-blink 0.8s steps(1) infinite;
+  }
+  @keyframes pbg-blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+</style>
+<div id="portfolio-bg-layer"><pre id="pbg-code-pre"></pre><span class="pbg-cursor"></span></div>
+<script>
+(function(){
+  var el = document.getElementById('pbg-code-pre');
+  if (!el) return;
+  var snippets = [
+    "async function deployPortfolio(user) {\\n  const bundle = await buildHTML(user.sections);\\n  return await publish('/users/' + user.id + '/portfolio', bundle);\\n}\\n\\n",
+    "@app.get('/users/{user_id}/portfolio')\\ndef render_profile(user_id: int):\\n    data = load_from_sqlite(user_id)\\n    return HTMLResponse(hydrate(data))\\n\\n",
+    "const theme = { radius: '0px', contrast: 'high', mode: 'semi-brutalist' };\\nexport const renderLinks = (links) => links.map(icon => `<a href='${icon.url}'></a>`);\\n\\n"
+  ];
+  var text = snippets.join('') + snippets.join('');
+  var idx = 0;
+  setInterval(function(){
+    idx++;
+    if (idx > text.length) idx = 0;
+    el.textContent = text.slice(0, idx);
+  }, 36);
+})();
+</script>"""
+
+    if anim_id == "emojis":
+        return """
+<style>
+  #portfolio-bg-layer { background: #0b0b10; overflow: hidden; }
+  .pbg-emoji {
+    position: absolute; top: -40px; opacity: 0.42; user-select: none;
+    animation: pbg-efall linear infinite;
+  }
+  @keyframes pbg-efall {
+    0% { transform: translateY(-40px) rotate(0deg); opacity: 0; }
+    12% { opacity: 0.45; }
+    88% { opacity: 0.4; }
+    100% { transform: translateY(112vh) rotate(320deg); opacity: 0; }
+  }
+</style>
+<div id="portfolio-bg-layer"></div>
+<script>
+(function(){
+  var l = document.getElementById('portfolio-bg-layer');
+  if (!l) return;
+  var pool = ['🚀','💻','✨','🎨','🔥','⚡','🌙','💎','🎧','🌸','🍌','👾','☕','📚'];
+  for (var i = 0; i < 28; i++) {
+    var s = document.createElement('span');
+    s.className = 'pbg-emoji';
+    s.textContent = pool[Math.floor(Math.random() * pool.length)];
+    s.style.left = ((i * 19 + 5) % 96) + '%';
+    s.style.fontSize = (18 + (i % 4) * 6) + 'px';
+    s.style.animationDuration = (7 + (i % 6) * 1.4) + 's';
+    s.style.animationDelay = ((i % 7) * 0.85) + 's';
+    l.appendChild(s);
+  }
+})();
+</script>"""
+
+    if anim_id == "dvd":
+        return """
+<style>
+  #portfolio-bg-layer { background: #050507; overflow: hidden; }
+  #pbg-dvd {
+    position: absolute; width: 126px; height: 58px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    border: 3px solid currentColor; font-family: 'JetBrains Mono', monospace;
+    font-weight: 800; letter-spacing: 0.08em; opacity: 0.72;
+  }
+  #pbg-dvd .big { font-size: 26px; line-height: 1; font-style: italic; }
+  #pbg-dvd .sub { font-size: 9px; border-top: 2px solid currentColor; padding-top: 2px; margin-top: 2px; width: 82%; text-align: center; }
+</style>
+<div id="portfolio-bg-layer">
+  <div id="pbg-dvd"><span class="big">DVD</span><span class="sub">VIDEO</span></div>
+</div>
+<script>
+(function(){
+  var box = document.getElementById('pbg-dvd');
+  if (!box) return;
+  var colors = ['#38bdf8','#f472b6','#facc15','#4ade80','#fb923c','#c084fc','#f87171'];
+  var ci = 0;
+  var x = 40, y = 40, vx = 2.4, vy = 1.9;
+  box.style.color = colors[0];
+  function tick(){
+    var w = window.innerWidth - 126;
+    var h = window.innerHeight - 58;
+    x += vx; y += vy;
+    var hit = false;
+    if (x <= 0) { x = 0; vx = Math.abs(vx); hit = true; }
+    else if (x >= w) { x = Math.max(0, w); vx = -Math.abs(vx); hit = true; }
+    if (y <= 0) { y = 0; vy = Math.abs(vy); hit = true; }
+    else if (y >= h) { y = Math.max(0, h); vy = -Math.abs(vy); hit = true; }
+    if (hit) {
+      ci = (ci + 1) % colors.length;
+      box.style.color = colors[ci];
+    }
+    box.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+    requestAnimationFrame(tick);
+  }
+  tick();
 })();
 </script>"""
 

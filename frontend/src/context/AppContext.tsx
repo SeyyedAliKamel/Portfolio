@@ -13,6 +13,9 @@ const VALID_THEMES: Theme[] = [
   'sakura',
   'emerald',
   'sunset',
+  'banana',
+  'royal',
+  'amethyst',
 ]
 
 interface AppContextValue {

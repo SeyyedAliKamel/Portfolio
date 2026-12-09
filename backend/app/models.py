@@ -14,6 +14,9 @@ TemplateId = Literal[
     "sakura-blossom",
     "emerald-studio",
     "sunset-synth",
+    "banana-pop",
+    "royal-crimson",
+    "amethyst-velvet",
 ]
 LinkPlatform = Literal[
     "github",

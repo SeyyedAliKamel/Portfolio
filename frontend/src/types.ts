@@ -9,6 +9,9 @@ export type Theme =
   | 'sakura'
   | 'emerald'
   | 'sunset'
+  | 'banana'
+  | 'royal'
+  | 'amethyst'
 export type HtmlMode = 'template' | 'custom' | 'upload'
 export type BgMode = 'theme' | 'preset' | 'upload' | 'animation'
 export type TemplateId =
@@ -21,6 +24,9 @@ export type TemplateId =
   | 'sakura-blossom'
   | 'emerald-studio'
   | 'sunset-synth'
+  | 'banana-pop'
+  | 'royal-crimson'
+  | 'amethyst-velvet'
 
 export type LinkPlatform =
   | 'github'
