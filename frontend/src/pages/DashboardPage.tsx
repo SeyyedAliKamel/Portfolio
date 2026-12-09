@@ -3,15 +3,19 @@ import {
   ArrowDown,
   ArrowUp,
   Check,
+  Code2,
   Copy,
   Eye,
   ExternalLink,
   FileText,
+  FileUp,
   Globe,
+  LayoutTemplate,
   Lock,
   Maximize2,
   Minimize2,
   Minus,
+  Palette,
   Plus,
   RefreshCw,
   Save,
@@ -22,6 +26,7 @@ import { api } from '../api/client'
 import { HtmlEditor } from '../components/HtmlEditor'
 import { LinksBuilder } from '../components/LinksBuilder'
 import { RichTextEditor } from '../components/RichTextEditor'
+import { ThemeTemplateCard } from '../components/ThemeTemplateCard'
 import { useApp } from '../context/AppContext'
 import type {
   CustomSection,
@@ -581,7 +586,7 @@ export function DashboardPage() {
         </div>
       </section>
 
-      {/* 5. HTML Design & Customization */}
+      {/* 5. HTML Source Mode (Separate from Theme Selection) */}
       <section className="brutal-box space-y-5 p-5 md:p-6">
         <h2 className="border-b-2 border-[var(--border)] pb-2 text-lg font-extrabold">
           {t('htmlTitle')}
@@ -590,10 +595,25 @@ export function DashboardPage() {
         <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
           {(
             [
-              { id: 'template', title: t('modeTemplate'), desc: t('modeTemplateDesc') },
-              { id: 'custom', title: t('modeCustom'), desc: t('modeCustomDesc') },
-              { id: 'upload', title: t('modeUpload'), desc: t('modeUploadDesc') },
-            ] as { id: HtmlMode; title: string; desc: string }[]
+              {
+                id: 'template',
+                icon: <LayoutTemplate size={18} />,
+                title: t('modeTemplate'),
+                desc: t('modeTemplateDesc'),
+              },
+              {
+                id: 'custom',
+                icon: <Code2 size={18} />,
+                title: t('modeCustom'),
+                desc: t('modeCustomDesc'),
+              },
+              {
+                id: 'upload',
+                icon: <FileUp size={18} />,
+                title: t('modeUpload'),
+                desc: t('modeUploadDesc'),
+              },
+            ] as { id: HtmlMode; icon: React.ReactNode; title: string; desc: string }[]
           ).map((m) => (
             <button
               key={m.id}
@@ -601,43 +621,21 @@ export function DashboardPage() {
               onClick={() => setForm({ ...form, html_mode: m.id })}
               className={`border-2 p-4 text-start transition-colors ${
                 form.html_mode === m.id
-                  ? 'border-[var(--border)] bg-[var(--invert-bg)] text-[var(--invert-fg)]'
+                  ? 'border-[var(--border)] bg-[var(--invert-bg)] text-[var(--invert-fg)] brutal-shadow'
                   : 'border-[var(--border-subtle)] bg-[var(--bg)] hover:border-[var(--border)]'
               }`}
             >
+              <div className="mb-2 inline-flex h-8 w-8 items-center justify-center border border-current">
+                {m.icon}
+              </div>
               <div className="text-sm font-extrabold">{m.title}</div>
               <div className="mt-1 text-xs opacity-80">{m.desc}</div>
             </button>
           ))}
         </div>
 
-        {form.html_mode === 'template' && (
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            {templates.map((tpl) => (
-              <button
-                key={tpl.id}
-                type="button"
-                onClick={() => setForm({ ...form, template_id: tpl.id as TemplateId })}
-                className={`border-2 p-4 text-start ${
-                  form.template_id === tpl.id
-                    ? 'border-[var(--border)] bg-[var(--surface-alt)] brutal-shadow'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg)]'
-                }`}
-              >
-                <div className="font-mono text-[11px] uppercase text-[var(--muted)]">{tpl.id}</div>
-                <div className="mt-1 text-sm font-extrabold">
-                  {lang === 'fa' ? tpl.name_fa : tpl.name_en}
-                </div>
-                <div className="mt-1 text-xs text-[var(--muted)]">
-                  {lang === 'fa' ? tpl.description_fa : tpl.description_en}
-                </div>
-              </button>
-            ))}
-          </div>
-        )}
-
         {form.html_mode === 'custom' && (
-          <div className="space-y-3">
+          <div className="space-y-3 border-t-2 border-[var(--border-subtle)] pt-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button
                 type="button"
@@ -673,6 +671,35 @@ export function DashboardPage() {
             )}
           </div>
         )}
+      </section>
+
+      {/* 6. Ready Portfolio Themes (Separate Gallery with Icons & Visual Previews) */}
+      <section className="brutal-box space-y-4 p-5 md:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--border)] pb-2">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold">
+            <Palette size={18} />
+            <span>{t('readyThemesTitle')}</span>
+          </h2>
+          <span className="text-xs text-[var(--muted)]">{t('readyThemesHint')}</span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {templates.map((tpl) => (
+            <ThemeTemplateCard
+              key={tpl.id}
+              template={tpl}
+              lang={lang}
+              selected={form.template_id === tpl.id && form.html_mode === 'template'}
+              onSelect={() =>
+                setForm({
+                  ...form,
+                  html_mode: 'template',
+                  template_id: tpl.id as TemplateId,
+                })
+              }
+            />
+          ))}
+        </div>
       </section>
 
       {/* Floating Chat-Like Live Preview Popup */}

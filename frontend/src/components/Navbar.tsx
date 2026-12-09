@@ -1,5 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronDown, Languages, LogOut, Palette, Terminal } from 'lucide-react'
+import {
+  ChevronDown,
+  Cpu,
+  Languages,
+  LogOut,
+  Moon,
+  Palette,
+  Shapes,
+  Sparkles,
+  Sun,
+  Terminal,
+  Zap,
+} from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import type { TranslationKey } from '../i18n/translations'
 import type { Theme } from '../types'
@@ -9,13 +21,69 @@ interface NavbarProps {
   onNavigate: (page: 'home' | 'auth' | 'dashboard') => void
 }
 
-const THEME_OPTIONS: { id: Theme; labelKey: TranslationKey; swatchBg: string; swatchAccent: string }[] = [
-  { id: 'dark', labelKey: 'themeDark', swatchBg: '#0b0b0d', swatchAccent: '#e4e4e7' },
-  { id: 'light', labelKey: 'themeLight', swatchBg: '#f4f4f5', swatchAccent: '#18181b' },
-  { id: 'cyber', labelKey: 'themeCyber', swatchBg: '#060b19', swatchAccent: '#22d3ee' },
-  { id: 'acid', labelKey: 'themeAcid', swatchBg: '#0a0d08', swatchAccent: '#bef264' },
-  { id: 'violet', labelKey: 'themeViolet', swatchBg: '#0d0815', swatchAccent: '#c084fc' },
-  { id: 'bauhaus', labelKey: 'themeBauhaus', swatchBg: '#f7f2e7', swatchAccent: '#1d4ed8' },
+const THEME_OPTIONS: {
+  id: Theme
+  labelKey: TranslationKey
+  icon: React.ReactNode
+  swatchBg: string
+  swatchAccent: string
+  radius: string
+  borderW: string
+}[] = [
+  {
+    id: 'dark',
+    labelKey: 'themeDark',
+    icon: <Moon size={13} />,
+    swatchBg: '#0b0b0d',
+    swatchAccent: '#e4e4e7',
+    radius: '0px',
+    borderW: '2px',
+  },
+  {
+    id: 'light',
+    labelKey: 'themeLight',
+    icon: <Sun size={13} />,
+    swatchBg: '#f4f4f5',
+    swatchAccent: '#18181b',
+    radius: '2px',
+    borderW: '1.5px',
+  },
+  {
+    id: 'cyber',
+    labelKey: 'themeCyber',
+    icon: <Cpu size={13} />,
+    swatchBg: '#060b19',
+    swatchAccent: '#22d3ee',
+    radius: '0px',
+    borderW: '2px',
+  },
+  {
+    id: 'acid',
+    labelKey: 'themeAcid',
+    icon: <Zap size={13} />,
+    swatchBg: '#0a0d08',
+    swatchAccent: '#bef264',
+    radius: '0px',
+    borderW: '3px',
+  },
+  {
+    id: 'violet',
+    labelKey: 'themeViolet',
+    icon: <Sparkles size={13} />,
+    swatchBg: '#0d0815',
+    swatchAccent: '#c084fc',
+    radius: '9px',
+    borderW: '1.5px',
+  },
+  {
+    id: 'bauhaus',
+    labelKey: 'themeBauhaus',
+    icon: <Shapes size={13} />,
+    swatchBg: '#f7f2e7',
+    swatchAccent: '#1d4ed8',
+    radius: '999px',
+    borderW: '2.5px',
+  },
 ]
 
 export function Navbar({ page, onNavigate }: NavbarProps) {
@@ -98,7 +166,7 @@ export function Navbar({ page, onNavigate }: NavbarProps) {
             </button>
           )}
 
-          {/* Multi-Theme Picker */}
+          {/* Multi-Theme Picker with Icons & Style Previews */}
           <div className="relative" ref={menuRef}>
             <button
               type="button"
@@ -107,17 +175,22 @@ export function Navbar({ page, onNavigate }: NavbarProps) {
             >
               <Palette size={14} />
               <span
-                className="inline-block h-3 w-3 border border-[var(--border)]"
+                className="inline-flex h-4 w-4 items-center justify-center"
                 style={{
-                  background: `linear-gradient(135deg, ${currentTheme.swatchBg} 50%, ${currentTheme.swatchAccent} 50%)`,
+                  backgroundColor: currentTheme.swatchBg,
+                  color: currentTheme.swatchAccent,
+                  border: `${currentTheme.borderW} solid ${currentTheme.swatchAccent}`,
+                  borderRadius: currentTheme.radius,
                 }}
-              />
+              >
+                {currentTheme.icon}
+              </span>
               <span className="hidden md:inline">{t(currentTheme.labelKey)}</span>
               <ChevronDown size={13} />
             </button>
 
             {themeMenuOpen && (
-              <div className="brutal-box brutal-shadow absolute end-0 top-full z-50 mt-2 w-48 p-1.5">
+              <div className="brutal-box brutal-shadow absolute end-0 top-full z-50 mt-2 w-56 space-y-1 p-1.5">
                 {THEME_OPTIONS.map((opt) => (
                   <button
                     key={opt.id}
@@ -126,19 +199,30 @@ export function Navbar({ page, onNavigate }: NavbarProps) {
                       setTheme(opt.id)
                       setThemeMenuOpen(false)
                     }}
-                    className={`flex w-full items-center justify-between px-2.5 py-2 text-xs font-bold ${
+                    style={{ borderRadius: opt.radius }}
+                    className={`flex w-full items-center justify-between px-2.5 py-2 text-xs font-bold transition-colors ${
                       theme === opt.id
                         ? 'bg-[var(--invert-bg)] text-[var(--invert-fg)]'
                         : 'hover:bg-[var(--surface-alt)]'
                     }`}
                   >
-                    <span>{t(opt.labelKey)}</span>
+                    <span className="inline-flex items-center gap-2">
+                      {opt.icon}
+                      <span>{t(opt.labelKey)}</span>
+                    </span>
                     <span
-                      className="inline-block h-4 w-4 border border-[var(--border)]"
+                      className="inline-flex h-5 w-8 items-center justify-center"
                       style={{
-                        background: `linear-gradient(135deg, ${opt.swatchBg} 50%, ${opt.swatchAccent} 50%)`,
+                        backgroundColor: opt.swatchBg,
+                        border: `${opt.borderW} solid ${opt.swatchAccent}`,
+                        borderRadius: opt.radius,
                       }}
-                    />
+                    >
+                      <span
+                        className="h-2 w-2"
+                        style={{ backgroundColor: opt.swatchAccent, borderRadius: opt.radius }}
+                      />
+                    </span>
                   </button>
                 ))}
               </div>
