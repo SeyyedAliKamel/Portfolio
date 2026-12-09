@@ -1,7 +1,13 @@
 export type Lang = 'fa' | 'en'
-export type Theme = 'dark' | 'light'
+export type Theme = 'dark' | 'light' | 'cyber' | 'acid' | 'violet' | 'bauhaus'
 export type HtmlMode = 'template' | 'custom' | 'upload'
-export type TemplateId = 'brutalist-grid' | 'resume-minimal' | 'editorial-split'
+export type TemplateId =
+  | 'brutalist-grid'
+  | 'resume-minimal'
+  | 'editorial-split'
+  | 'cyber-terminal'
+  | 'bauhaus-pop'
+  | 'acid-brutal'
 
 export type LinkPlatform =
   | 'github'

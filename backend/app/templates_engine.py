@@ -259,12 +259,232 @@ TEMPLATE_EDITORIAL_SPLIT = """<!DOCTYPE html>
 </html>"""
 
 
+TEMPLATE_CYBER_TERMINAL = """<!DOCTYPE html>
+<html lang="fa" dir="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{name}} — Cyber Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; border-radius: 0 !important; }
+    body {
+      margin: 0; background: #060b19; color: #e0f2fe;
+      font-family: 'Vazirmatn', 'JetBrains Mono', sans-serif; line-height: 1.7;
+      background-image: linear-gradient(to right, rgba(34,211,238,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(34,211,238,0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1060px; margin: 0 auto; padding: 32px 20px 64px; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      border: 2px solid #22d3ee; background: #0b1428; padding: 12px 18px; margin-bottom: 24px;
+      font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #67e8f9;
+    }
+    .hero {
+      display: grid; grid-template-columns: 1fr auto; gap: 24px;
+      border: 2px solid #22d3ee; background: #0c1730; padding: 28px; margin-bottom: 24px;
+      box-shadow: 6px 6px 0 #0284c7;
+    }
+    @media (max-width: 700px) { .hero { grid-template-columns: 1fr; } }
+    .avatar { width: 132px; height: 132px; object-fit: cover; border: 2px solid #22d3ee; background: #1e293b; }
+    .name { font-size: clamp(28px, 4vw, 42px); font-weight: 800; margin: 0 0 6px; color: #ffffff; }
+    .title { font-size: 18px; color: #38bdf8; margin: 0 0 12px; font-weight: 600; }
+    .bio { color: #bae6fd; margin: 0 0 18px; max-width: 68ch; }
+    .badge { display: inline-block; background: #22d3ee; color: #060b19; padding: 4px 10px; font-size: 12px; font-weight: 800; }
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); border: 2px solid #0284c7; background: #091225; margin-bottom: 24px; }
+    .meta-cell { padding: 14px 18px; border: 1px solid #164e63; }
+    .meta-label { font-size: 11px; color: #38bdf8; font-family: 'JetBrains Mono', monospace; }
+    .meta-val { font-size: 15px; font-weight: 600; margin-top: 4px; color: #f0f9ff; word-break: break-word; }
+    .links-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .link-btn, .resume-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 2px solid #22d3ee; background: #0b1428; color: #67e8f9;
+      padding: 10px 16px; font-size: 14px; font-weight: 700; transition: 0.15s;
+    }
+    .link-btn:hover { background: #164e63; color: #ffffff; }
+    .resume-btn { background: #22d3ee; color: #060b19; }
+    .resume-btn:hover { background: #67e8f9; }
+    .sections { display: grid; gap: 20px; }
+    .section-card { border: 2px solid #0284c7; background: #0b1428; padding: 22px 24px; box-shadow: 4px 4px 0 #164e63; }
+    .section-card h2 { margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid #164e63; font-size: 20px; font-weight: 800; color: #67e8f9; }
+    .section-body { color: #e0f2fe; }
+    .section-body a { color: #38bdf8; text-decoration: underline; }
+    .section-body ul, .section-body ol { padding-inline-start: 22px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <span>SYS // #{{user_id}} (@{{username}})</span>
+      <span>{{open_to_job_badge}}</span>
+    </div>
+    <section class="hero">
+      <div>
+        <h1 class="name">{{name}}</h1>
+        <p class="title">{{title}}</p>
+        <p class="bio">{{bio}}</p>
+        {{resume_button_html}}
+      </div>
+      <div>{{avatar_html}}</div>
+    </section>
+    <div class="meta-grid">
+      <div class="meta-cell"><div class="meta-label">PHONE</div><div class="meta-val">{{phone}}</div></div>
+      <div class="meta-cell"><div class="meta-label">EMAIL</div><div class="meta-val">{{email}}</div></div>
+      <div class="meta-cell"><div class="meta-label">LOCATION</div><div class="meta-val">{{location}}</div></div>
+    </div>
+    <div class="links-row">{{links_html}}</div>
+    <div class="sections">{{sections_html}}</div>
+  </div>
+</body>
+</html>"""
+
+
+TEMPLATE_BAUHAUS_POP = """<!DOCTYPE html>
+<html lang="fa" dir="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{name}} — Bauhaus Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; border-radius: 0 !important; }
+    body {
+      margin: 0; background: #f8f4ec; color: #18181b;
+      font-family: 'Vazirmatn', system-ui, sans-serif; line-height: 1.7; padding: 28px 16px 56px;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .accent-bar { display: grid; grid-template-columns: 3fr 1fr 1fr; height: 14px; border: 2px solid #18181b; margin-bottom: 20px; }
+    .accent-bar span:nth-child(1) { background: #1d4ed8; }
+    .accent-bar span:nth-child(2) { background: #dc2626; border-inline: 2px solid #18181b; }
+    .accent-bar span:nth-child(3) { background: #eab308; }
+    .hero {
+      display: grid; grid-template-columns: 1fr auto; gap: 24px;
+      background: #ffffff; border: 3px solid #18181b; padding: 28px; margin-bottom: 22px;
+      box-shadow: 7px 7px 0 #1d4ed8;
+    }
+    @media (max-width: 700px) { .hero { grid-template-columns: 1fr; } }
+    .avatar { width: 128px; height: 128px; object-fit: cover; border: 3px solid #18181b; box-shadow: 4px 4px 0 #eab308; }
+    .name { margin: 0 0 6px; font-size: clamp(28px, 4vw, 40px); font-weight: 800; color: #111827; }
+    .title { margin: 0 0 12px; font-size: 18px; font-weight: 700; color: #1d4ed8; }
+    .bio { color: #3f3f46; margin: 0 0 16px; max-width: 65ch; }
+    .badge { display: inline-block; background: #eab308; color: #18181b; border: 2px solid #18181b; padding: 3px 10px; font-size: 12px; font-weight: 800; margin-bottom: 12px; }
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); border: 2px solid #18181b; background: #fffdf7; margin-bottom: 20px; }
+    .meta-cell { padding: 12px 16px; border: 1px solid #d4d4d8; }
+    .meta-label { font-size: 11px; color: #dc2626; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+    .meta-val { font-size: 14px; font-weight: 700; margin-top: 3px; word-break: break-word; }
+    .links-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .link-btn, .resume-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 2px solid #18181b; background: #ffffff; color: #18181b;
+      padding: 9px 15px; font-size: 13px; font-weight: 700; box-shadow: 3px 3px 0 #18181b; transition: 0.12s;
+    }
+    .link-btn:hover { background: #eab308; }
+    .resume-btn { background: #dc2626; color: #ffffff; }
+    .resume-btn:hover { background: #b91c1c; }
+    .sections { display: grid; gap: 18px; }
+    .section-card { background: #ffffff; border: 2px solid #18181b; padding: 22px; box-shadow: 5px 5px 0 #18181b; }
+    .section-card h2 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 2px solid #1d4ed8; font-size: 20px; font-weight: 800; }
+    .section-body a { color: #1d4ed8; text-decoration: underline; }
+    .section-body ul, .section-body ol { padding-inline-start: 22px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="accent-bar"><span></span><span></span><span></span></div>
+    <section class="hero">
+      <div>
+        {{open_to_job_badge}}
+        <h1 class="name">{{name}}</h1>
+        <p class="title">{{title}}</p>
+        <p class="bio">{{bio}}</p>
+        {{resume_button_html}}
+      </div>
+      <div>{{avatar_html}}</div>
+    </section>
+    <div class="meta-grid">
+      <div class="meta-cell"><div class="meta-label">PHONE</div><div class="meta-val">{{phone}}</div></div>
+      <div class="meta-cell"><div class="meta-label">EMAIL</div><div class="meta-val">{{email}}</div></div>
+      <div class="meta-cell"><div class="meta-label">LOCATION</div><div class="meta-val">{{location}}</div></div>
+    </div>
+    <div class="links-row">{{links_html}}</div>
+    <div class="sections">{{sections_html}}</div>
+  </div>
+</body>
+</html>"""
+
+
+TEMPLATE_ACID_BRUTAL = """<!DOCTYPE html>
+<html lang="fa" dir="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{name}} — Acid Brutal</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; border-radius: 0 !important; }
+    body { margin: 0; background: #0a0d08; color: #f7fee7; font-family: 'Vazirmatn', sans-serif; line-height: 1.7; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 32px 20px 64px; }
+    .hero {
+      display: grid; grid-template-columns: 1fr auto; gap: 24px;
+      border: 2px solid #bef264; background: #12180e; padding: 28px; margin-bottom: 22px;
+      box-shadow: 6px 6px 0 #65a30d;
+    }
+    @media (max-width: 700px) { .hero { grid-template-columns: 1fr; } }
+    .avatar { width: 128px; height: 128px; object-fit: cover; border: 2px solid #bef264; }
+    .name { margin: 0 0 6px; font-size: clamp(28px, 4vw, 42px); font-weight: 800; color: #ecfccb; }
+    .title { margin: 0 0 12px; font-size: 18px; color: #bef264; font-weight: 700; }
+    .bio { color: #d9f99d; opacity: 0.85; margin: 0 0 18px; max-width: 66ch; }
+    .badge { display: inline-block; background: #bef264; color: #0a0d08; padding: 3px 10px; font-size: 12px; font-weight: 800; margin-bottom: 10px; }
+    .links-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .link-btn, .resume-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 2px solid #bef264; background: #141b10; color: #bef264;
+      padding: 10px 15px; font-size: 13px; font-weight: 700; transition: 0.15s;
+    }
+    .link-btn:hover { background: #bef264; color: #0a0d08; }
+    .resume-btn { background: #bef264; color: #0a0d08; }
+    .resume-btn:hover { background: #d9f99d; }
+    .meta { display: flex; flex-wrap: wrap; gap: 18px; border: 1px solid #3f6212; background: #11160d; padding: 12px 18px; margin-bottom: 20px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #d9f99d; }
+    .sections { display: grid; gap: 18px; }
+    .section-card { border: 2px solid #4d7c0f; background: #11160d; padding: 22px; }
+    .section-card h2 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid #3f6212; font-size: 20px; font-weight: 800; color: #bef264; }
+    .section-body a { color: #bef264; text-decoration: underline; }
+    .section-body ul, .section-body ol { padding-inline-start: 22px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        {{open_to_job_badge}}
+        <h1 class="name">{{name}}</h1>
+        <p class="title">{{title}}</p>
+        <p class="bio">{{bio}}</p>
+        {{resume_button_html}}
+      </div>
+      <div>{{avatar_html}}</div>
+    </section>
+    <div class="meta">
+      <span>{{phone}}</span>
+      <span>{{email}}</span>
+      <span>{{location}}</span>
+    </div>
+    <div class="links-row">{{links_html}}</div>
+    <div class="sections">{{sections_html}}</div>
+  </div>
+</body>
+</html>"""
+
+
 TEMPLATES_CATALOG = [
     {
         "id": "brutalist-grid",
         "name_fa": "گرید بروتالیست تیره",
         "name_en": "Brutalist Dark Grid",
-        "description_fa": "قالب مدرن با خطوط تیز، پس‌زمینه مشکی و کنتراست بالا",
+        "description_fa": "قالب مدرن با خطوط تیز و سایه‌های خاکستری تیره",
         "description_en": "Modern sharp-edged dark monochrome grid layout",
         "html": TEMPLATE_BRUTALIST_GRID,
     },
@@ -272,8 +492,8 @@ TEMPLATES_CATALOG = [
         "id": "resume-minimal",
         "name_fa": "رزومه مینیمال روشن",
         "name_en": "Minimalist White CV",
-        "description_fa": "چیدمان سفید/مشکی الهام‌گرفته از تایپوگرافی سوئیسی",
-        "description_en": "Clean white/black Swiss-inspired CV layout",
+        "description_fa": "چیدمان سفید/خاکستری الهام‌گرفته از تایپوگرافی سوئیسی",
+        "description_en": "Clean white/gray Swiss-inspired CV layout",
         "html": TEMPLATE_RESUME_MINIMAL,
     },
     {
@@ -283,6 +503,30 @@ TEMPLATES_CATALOG = [
         "description_fa": "ستون کناری مشخصات به همراه بخش محتوای گسترده",
         "description_en": "Sidebar profile column paired with an editorial content flow",
         "html": TEMPLATE_EDITORIAL_SPLIT,
+    },
+    {
+        "id": "cyber-terminal",
+        "name_fa": "ترمینال سایبری (آبی نئون)",
+        "name_en": "Cyber Neon Terminal",
+        "description_fa": "قالب تیره سرمه‌ای با خطوط آبی سایبری و شبکه فنی",
+        "description_en": "Midnight navy grid layout with electric cyan highlights",
+        "html": TEMPLATE_CYBER_TERMINAL,
+    },
+    {
+        "id": "bauhaus-pop",
+        "name_fa": "باهاوس رنگی (روشن)",
+        "name_en": "Bauhaus Color Pop",
+        "description_fa": "ترکیب رنگ‌های کبالت، قرمز و زرد با پس‌زمینه کرم",
+        "description_en": "Warm cream canvas with cobalt blue, vermilion, and ochre blocks",
+        "html": TEMPLATE_BAUHAUS_POP,
+    },
+    {
+        "id": "acid-brutal",
+        "name_fa": "نئون لیمو (اسید بروتال)",
+        "name_en": "Acid Lime Brutalist",
+        "description_fa": "پس‌زمینه زغالی تیره با حاشیه‌ها و نشان‌های لیمویی تند",
+        "description_en": "Deep obsidian layout with sharp acid-lime accents",
+        "html": TEMPLATE_ACID_BRUTAL,
     },
 ]
 

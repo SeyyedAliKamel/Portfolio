@@ -3,10 +3,13 @@ import { api } from '../api/client'
 import { translations, type TranslationKey } from '../i18n/translations'
 import type { Lang, Theme, User } from '../types'
 
+const VALID_THEMES: Theme[] = ['dark', 'light', 'cyber', 'acid', 'violet', 'bauhaus']
+
 interface AppContextValue {
   lang: Lang
   toggleLang: () => void
   theme: Theme
+  setTheme: (theme: Theme) => void
   toggleTheme: () => void
   t: (key: TranslationKey) => string
   user: User | null
@@ -23,8 +26,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return saved === 'en' ? 'en' : 'fa'
   })
   const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem('app_theme')
-    return saved === 'light' ? 'light' : 'dark'
+    const saved = localStorage.getItem('app_theme') as Theme | null
+    return saved && VALID_THEMES.includes(saved) ? saved : 'dark'
   })
   const [user, setUser] = useState<User | null>(null)
   const [authLoading, setAuthLoading] = useState(true)
@@ -49,7 +52,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const toggleLang = () => setLang((prev) => (prev === 'fa' ? 'en' : 'fa'))
-  const toggleTheme = () => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))
+  const toggleTheme = () =>
+    setTheme((prev) => {
+      const idx = VALID_THEMES.indexOf(prev)
+      return VALID_THEMES[(idx + 1) % VALID_THEMES.length]
+    })
   const t = (key: TranslationKey) => translations[lang][key]
 
   const logout = async () => {
@@ -62,7 +69,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AppContext.Provider
-      value={{ lang, toggleLang, theme, toggleTheme, t, user, setUser, authLoading, logout }}
+      value={{ lang, toggleLang, theme, setTheme, toggleTheme, t, user, setUser, authLoading, logout }}
     >
       {children}
     </AppContext.Provider>

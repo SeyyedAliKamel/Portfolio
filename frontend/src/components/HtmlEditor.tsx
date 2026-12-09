@@ -50,7 +50,7 @@ export function HtmlEditor({ value, onChange }: HtmlEditorProps) {
         <CodeMirror
           value={value}
           height="360px"
-          theme={theme === 'dark' ? 'dark' : 'light'}
+          theme={theme === 'light' || theme === 'bauhaus' ? 'light' : 'dark'}
           extensions={[html()]}
           onChange={(val) => onChange(val)}
         />

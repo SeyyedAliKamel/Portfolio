@@ -3,7 +3,14 @@ from pydantic import BaseModel, Field
 
 
 HtmlMode = Literal["template", "custom", "upload"]
-TemplateId = Literal["brutalist-grid", "resume-minimal", "editorial-split"]
+TemplateId = Literal[
+    "brutalist-grid",
+    "resume-minimal",
+    "editorial-split",
+    "cyber-terminal",
+    "bauhaus-pop",
+    "acid-brutal",
+]
 LinkPlatform = Literal[
     "github",
     "linkedin",
