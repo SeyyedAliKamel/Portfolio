@@ -26,8 +26,8 @@ TEMPLATE_BRUTALIST_GRID = """<!DOCTYPE html>
     * { box-sizing: border-box; border-radius: 0 !important; }
     body {
       margin: 0;
-      background: #090909;
-      color: #ffffff;
+      background: #0b0b0d;
+      color: #f4f4f5;
       font-family: 'Vazirmatn', 'JetBrains Mono', system-ui, sans-serif;
       line-height: 1.7;
     }
@@ -35,52 +35,56 @@ TEMPLATE_BRUTALIST_GRID = """<!DOCTYPE html>
     .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 20px 64px; }
     .topbar {
       display: flex; justify-content: space-between; align-items: center;
-      border: 2px solid #ffffff; padding: 12px 18px; margin-bottom: 24px;
-      font-family: 'JetBrains Mono', monospace; font-size: 13px; text-transform: uppercase;
+      background: #141417; border: 2px solid #d4d4d8; padding: 12px 18px; margin-bottom: 24px;
+      font-family: 'JetBrains Mono', monospace; font-size: 13px; text-transform: uppercase; color: #d4d4d8;
     }
     .hero {
       display: grid; grid-template-columns: 1fr auto; gap: 24px;
-      border: 2px solid #ffffff; padding: 28px; margin-bottom: 24px;
-      background: #0f0f0f;
+      border: 2px solid #e4e4e7; padding: 28px; margin-bottom: 24px;
+      background: #141417; box-shadow: 5px 5px 0 #27272a;
     }
     @media (max-width: 700px) { .hero { grid-template-columns: 1fr; } }
     .avatar {
       width: 132px; height: 132px; object-fit: cover;
-      border: 2px solid #ffffff; background: #181818;
+      border: 2px solid #e4e4e7; background: #27272a;
     }
-    .name { font-size: clamp(28px, 4vw, 44px); font-weight: 800; margin: 0 0 6px; line-height: 1.2; }
+    .name { font-size: clamp(28px, 4vw, 44px); font-weight: 800; margin: 0 0 6px; line-height: 1.2; color: #ffffff; }
     .title { font-size: 18px; color: #d4d4d8; margin: 0 0 14px; }
     .bio { color: #a1a1aa; margin: 0 0 18px; max-width: 68ch; }
     .badge {
-      display: inline-block; border: 1px solid #ffffff; padding: 4px 10px;
-      font-size: 12px; font-weight: 700; background: #ffffff; color: #090909;
+      display: inline-block; border: 1px solid #e4e4e7; padding: 4px 10px;
+      font-size: 12px; font-weight: 700; background: #e4e4e7; color: #0b0b0d;
     }
     .meta-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      border: 2px solid #ffffff; margin-bottom: 24px;
+      border: 2px solid #3f3f46; background: #18181b; margin-bottom: 24px;
     }
     .meta-cell { padding: 14px 18px; border: 1px solid #27272a; }
-    .meta-label { font-size: 11px; color: #a1a1aa; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; }
-    .meta-val { font-size: 15px; font-weight: 600; margin-top: 4px; word-break: break-word; }
+    .meta-label { font-size: 11px; color: #71717a; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; }
+    .meta-val { font-size: 15px; font-weight: 600; margin-top: 4px; word-break: break-word; color: #e4e4e7; }
     .links-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
     .link-btn, .resume-btn {
       display: inline-flex; align-items: center; gap: 8px;
-      border: 2px solid #ffffff; padding: 10px 16px; font-size: 14px; font-weight: 600;
-      transition: background 0.15s, color 0.15s;
+      border: 2px solid #d4d4d8; background: #18181b; color: #f4f4f5;
+      padding: 10px 16px; font-size: 14px; font-weight: 600;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
     }
-    .link-btn:hover, .resume-btn:hover { background: #ffffff; color: #090909; }
-    .resume-btn { background: #ffffff; color: #090909; }
-    .resume-btn:hover { background: #d4d4d8; }
+    .link-btn:hover { background: #27272a; border-color: #ffffff; }
+    .resume-btn { background: #f4f4f5; color: #0b0b0d; border-color: #f4f4f5; }
+    .resume-btn:hover { background: #d4d4d8; border-color: #d4d4d8; }
     .sections { display: grid; gap: 20px; }
-    .section-card { border: 2px solid #ffffff; padding: 22px 24px; background: #0c0c0c; }
-    .section-card h2 {
-      margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid #3f3f46;
-      font-size: 20px; font-weight: 800;
+    .section-card {
+      border: 2px solid #3f3f46; padding: 22px 24px;
+      background: #121215; box-shadow: 4px 4px 0 #27272a;
     }
-    .section-body { color: #e4e4e7; }
+    .section-card h2 {
+      margin: 0 0 12px; padding-bottom: 10px; border-bottom: 1px solid #27272a;
+      font-size: 20px; font-weight: 800; color: #fafafa;
+    }
+    .section-body { color: #d4d4d8; }
     .section-body ul, .section-body ol { padding-inline-start: 22px; }
-    .section-body a { text-decoration: underline; }
-    .section-body code { background: #27272a; padding: 2px 6px; font-family: 'JetBrains Mono', monospace; }
+    .section-body a { text-decoration: underline; color: #ffffff; }
+    .section-body code { background: #27272a; color: #e4e4e7; padding: 2px 6px; font-family: 'JetBrains Mono', monospace; }
   </style>
 </head>
 <body>
@@ -120,30 +124,45 @@ TEMPLATE_RESUME_MINIMAL = """<!DOCTYPE html>
   <style>
     * { box-sizing: border-box; border-radius: 0 !important; }
     body {
-      margin: 0; background: #ffffff; color: #090909;
+      margin: 0; background: #e4e4e7; color: #18181b;
       font-family: 'Vazirmatn', system-ui, sans-serif; line-height: 1.75;
+      padding: 28px 16px;
     }
     a { color: inherit; text-decoration: none; }
-    .page { max-width: 860px; margin: 36px auto; border: 2px solid #090909; padding: 36px; }
+    .page {
+      max-width: 860px; margin: 0 auto; background: #ffffff;
+      border: 2px solid #27272a; box-shadow: 6px 6px 0 #a1a1aa; padding: 36px;
+    }
     .header {
       display: flex; justify-content: space-between; align-items: flex-start; gap: 20px;
-      border-bottom: 3px solid #090909; padding-bottom: 24px; margin-bottom: 24px;
+      border-bottom: 3px solid #18181b; padding-bottom: 24px; margin-bottom: 24px;
     }
     @media (max-width: 640px) { .header { flex-direction: column-reverse; } }
-    .avatar { width: 108px; height: 108px; object-fit: cover; border: 2px solid #090909; }
-    .name { margin: 0; font-size: 34px; font-weight: 800; }
-    .title { margin: 4px 0 12px; font-size: 17px; font-weight: 600; color: #3f3f46; }
-    .contact { font-family: 'JetBrains Mono', 'Vazirmatn', sans-serif; font-size: 13px; display: flex; flex-wrap: wrap; gap: 14px; }
-    .badge { display: inline-block; border: 1px solid #090909; padding: 2px 8px; font-size: 12px; font-weight: 700; margin-top: 10px; }
+    .avatar { width: 108px; height: 108px; object-fit: cover; border: 2px solid #27272a; background: #f4f4f5; }
+    .name { margin: 0; font-size: 34px; font-weight: 800; color: #09090b; }
+    .title { margin: 4px 0 12px; font-size: 17px; font-weight: 600; color: #52525b; }
+    .bio { color: #3f3f46; }
+    .contact {
+      font-family: 'JetBrains Mono', 'Vazirmatn', sans-serif; font-size: 13px; color: #3f3f46;
+      background: #f4f4f5; border: 1px solid #d4d4d8; padding: 8px 12px;
+      display: flex; flex-wrap: wrap; gap: 14px; margin-top: 10px;
+    }
+    .badge {
+      display: inline-block; background: #27272a; color: #fafafa;
+      padding: 3px 10px; font-size: 12px; font-weight: 700; margin-top: 12px;
+    }
     .links-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 24px; }
     .link-btn, .resume-btn {
       display: inline-flex; align-items: center; gap: 7px;
-      border: 1px solid #090909; padding: 7px 12px; font-size: 13px; font-weight: 600;
+      border: 1px solid #27272a; background: #fafafa; color: #18181b;
+      padding: 7px 12px; font-size: 13px; font-weight: 600; transition: background 0.15s;
     }
-    .resume-btn { background: #090909; color: #ffffff; }
-    .link-btn:hover { background: #090909; color: #ffffff; }
+    .resume-btn { background: #18181b; color: #ffffff; }
+    .resume-btn:hover { background: #3f3f46; }
+    .link-btn:hover { background: #e4e4e7; }
     .section-card { padding: 18px 0; border-top: 1px solid #d4d4d8; }
-    .section-card h2 { margin: 0 0 8px; font-size: 19px; font-weight: 800; }
+    .section-card h2 { margin: 0 0 8px; font-size: 19px; font-weight: 800; color: #18181b; }
+    .section-body { color: #27272a; }
     .section-body a { text-decoration: underline; }
     .section-body ul, .section-body ol { padding-inline-start: 22px; }
   </style>
@@ -154,7 +173,7 @@ TEMPLATE_RESUME_MINIMAL = """<!DOCTYPE html>
       <div>
         <h1 class="name">{{name}}</h1>
         <p class="title">{{title}}</p>
-        <p>{{bio}}</p>
+        <p class="bio">{{bio}}</p>
         <div class="contact">
           <span>{{phone}}</span>
           <span>{{email}}</span>
@@ -183,31 +202,34 @@ TEMPLATE_EDITORIAL_SPLIT = """<!DOCTYPE html>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; border-radius: 0 !important; }
-    body { margin: 0; background: #090909; color: #ffffff; font-family: 'Vazirmatn', sans-serif; line-height: 1.75; }
+    body { margin: 0; background: #0d0d10; color: #e4e4e7; font-family: 'Vazirmatn', sans-serif; line-height: 1.75; }
     a { color: inherit; text-decoration: none; }
     .split { display: grid; grid-template-columns: 340px 1fr; min-height: 100vh; }
     @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
     .aside {
-      border-inline-end: 2px solid #ffffff; padding: 32px 24px; background: #111111;
+      border-inline-end: 2px solid #3f3f46; padding: 32px 24px; background: #16161a;
       display: flex; flex-direction: column; gap: 16px;
     }
-    .avatar { width: 100%; max-width: 200px; aspect-ratio: 1; object-fit: cover; border: 2px solid #ffffff; }
-    .name { margin: 0; font-size: 28px; font-weight: 800; }
-    .title { margin: 0; color: #d4d4d8; font-size: 15px; }
-    .badge { display: inline-block; background: #ffffff; color: #090909; padding: 3px 10px; font-size: 12px; font-weight: 800; width: fit-content; }
-    .info { border-top: 1px solid #3f3f46; padding-top: 14px; font-size: 14px; color: #d4d4d8; display: grid; gap: 6px; }
+    .avatar { width: 100%; max-width: 200px; aspect-ratio: 1; object-fit: cover; border: 2px solid #d4d4d8; background: #27272a; }
+    .name { margin: 0; font-size: 28px; font-weight: 800; color: #ffffff; }
+    .title { margin: 0; color: #a1a1aa; font-size: 15px; }
+    .badge { display: inline-block; background: #e4e4e7; color: #0b0b0d; padding: 3px 10px; font-size: 12px; font-weight: 800; width: fit-content; }
+    .info { border-top: 1px solid #27272a; padding-top: 14px; font-size: 14px; color: #d4d4d8; display: grid; gap: 6px; }
     .links-row { display: grid; gap: 8px; }
     .link-btn, .resume-btn {
       display: inline-flex; align-items: center; gap: 8px;
-      border: 1px solid #ffffff; padding: 9px 12px; font-size: 13px; font-weight: 600;
+      border: 1px solid #3f3f46; background: #1f1f24; color: #f4f4f5;
+      padding: 9px 12px; font-size: 13px; font-weight: 600; transition: background 0.15s, border-color 0.15s;
     }
-    .resume-btn { background: #ffffff; color: #090909; font-weight: 800; }
-    .link-btn:hover { background: #ffffff; color: #090909; }
+    .resume-btn { background: #f4f4f5; color: #0b0b0d; border-color: #f4f4f5; font-weight: 800; }
+    .resume-btn:hover { background: #d4d4d8; }
+    .link-btn:hover { background: #27272a; border-color: #d4d4d8; }
     .main { padding: 40px 32px; display: grid; gap: 24px; align-content: start; }
-    .bio-box { border: 2px solid #ffffff; padding: 20px; font-size: 16px; background: #0d0d0d; }
-    .section-card { border-bottom: 1px solid #3f3f46; padding-bottom: 20px; }
-    .section-card h2 { margin: 0 0 10px; font-size: 22px; font-weight: 800; }
-    .section-body a { text-decoration: underline; }
+    .bio-box { border: 2px solid #3f3f46; padding: 20px; font-size: 16px; background: #141418; color: #e4e4e7; }
+    .section-card { border-bottom: 1px solid #27272a; padding-bottom: 20px; }
+    .section-card h2 { margin: 0 0 10px; font-size: 22px; font-weight: 800; color: #fafafa; }
+    .section-body { color: #d4d4d8; }
+    .section-body a { text-decoration: underline; color: #ffffff; }
     .section-body ul, .section-body ol { padding-inline-start: 22px; }
   </style>
 </head>

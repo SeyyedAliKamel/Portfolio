@@ -4,27 +4,29 @@
 
 :root,
 html[data-theme='dark'] {
-  --bg: #090909;
-  --surface: #111111;
-  --surface-alt: #18181b;
-  --fg: #ffffff;
+  --bg: #0b0b0d;
+  --surface: #141417;
+  --surface-alt: #1f1f24;
+  --fg: #f4f4f5;
   --muted: #a1a1aa;
-  --border: #ffffff;
-  --border-subtle: #2e2e32;
-  --invert-bg: #ffffff;
-  --invert-fg: #090909;
+  --border: #e4e4e7;
+  --border-subtle: #2e2e36;
+  --shadow: #3f3f46;
+  --invert-bg: #f4f4f5;
+  --invert-fg: #0b0b0d;
 }
 
 html[data-theme='light'] {
-  --bg: #ffffff;
-  --surface: #f4f4f5;
+  --bg: #f4f4f5;
+  --surface: #ffffff;
   --surface-alt: #e4e4e7;
-  --fg: #090909;
+  --fg: #111113;
   --muted: #52525b;
-  --border: #090909;
+  --border: #18181b;
   --border-subtle: #d4d4d8;
-  --invert-bg: #090909;
-  --invert-fg: #ffffff;
+  --shadow: #a1a1aa;
+  --invert-bg: #18181b;
+  --invert-fg: #fafafa;
 }
 
 * {
@@ -45,7 +47,7 @@ body {
 }
 
 .brutal-shadow {
-  box-shadow: 4px 4px 0 var(--border);
+  box-shadow: 4px 4px 0 var(--shadow);
 }
 
 .brutal-btn {
