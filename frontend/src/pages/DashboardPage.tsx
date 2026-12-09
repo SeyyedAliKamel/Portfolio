@@ -23,6 +23,7 @@ import {
   Palette,
   Plus,
   RefreshCw,
+  RotateCcw,
   Save,
   Share2,
   Smile,
@@ -109,6 +110,7 @@ export function DashboardPage() {
           bg_mode: p.bg_mode || 'theme',
           bg_preset: p.bg_preset || 'geometric-horizon',
           bg_animation: p.bg_animation || 'stars',
+          bg_color: p.bg_color || '',
         }
         setForm(initialForm)
         return api.previewPortfolio(initialForm)
@@ -943,41 +945,116 @@ export function DashboardPage() {
         )}
 
         {form.bg_mode === 'animation' && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {bgAnimations.map((anim) => {
-              const active = form.bg_animation === anim.id
-              const vis = animVisual(anim.id)
+          <div className="space-y-4">
+            {/* Custom Background Color for Animation (with per-animation default & Reset) */}
+            {(() => {
+              const activeAnimMeta = bgAnimations.find((a) => a.id === form.bg_animation)
+              const defaultColor = activeAnimMeta?.default_color || '#05070d'
+              const effectiveColor = form.bg_color || defaultColor
+              const quickSwatches = [
+                '#000000',
+                '#0f172a',
+                '#18181b',
+                '#1e1b4b',
+                '#042f2e',
+                '#fff5f7',
+                '#fef9c3',
+                '#ffffff',
+              ]
               return (
-                <button
-                  key={anim.id}
-                  type="button"
-                  onClick={() => setForm({ ...form, bg_mode: 'animation', bg_animation: anim.id })}
-                  className={`border-2 p-3 text-start transition-transform hover:-translate-y-0.5 ${
-                    active
-                      ? 'border-[var(--border)] bg-[var(--surface-alt)] brutal-shadow'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg)]'
-                  }`}
-                >
-                  <div
-                    className="relative mb-2.5 flex h-16 w-full items-center justify-center border border-[var(--border-subtle)]"
-                    style={{ background: vis.bg, color: vis.accent }}
-                  >
-                    {vis.icon}
-                    {active && (
-                      <span className="absolute end-1.5 top-1.5 inline-flex h-5 w-5 items-center justify-center border border-[var(--border)] bg-[var(--invert-bg)] text-[var(--invert-fg)]">
-                        <Check size={12} strokeWidth={3} />
+                <div className="flex flex-wrap items-center justify-between gap-3 border-2 border-[var(--border-subtle)] bg-[var(--bg)] p-3.5">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <span className="text-xs font-extrabold">{t('animBgColorLabel')}:</span>
+                    <label className="inline-flex cursor-pointer items-center gap-2 border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1">
+                      <input
+                        type="color"
+                        aria-label={t('animBgColorLabel')}
+                        value={effectiveColor}
+                        onChange={(e) => setForm({ ...form, bg_color: e.target.value })}
+                        className="h-6 w-8 cursor-pointer border-0 bg-transparent p-0"
+                      />
+                      <span className="font-mono text-xs font-bold" dir="ltr">
+                        {form.bg_color ? form.bg_color : `${defaultColor} (${t('animBgColorDefault')})`}
                       </span>
-                    )}
+                    </label>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {quickSwatches.map((hex) => (
+                        <button
+                          key={hex}
+                          type="button"
+                          title={hex}
+                          onClick={() => setForm({ ...form, bg_color: hex })}
+                          className={`h-6 w-6 border-2 ${
+                            effectiveColor.toLowerCase() === hex
+                              ? 'border-[var(--border)] scale-110'
+                              : 'border-[var(--border-subtle)]'
+                          }`}
+                          style={{ backgroundColor: hex }}
+                        />
+                      ))}
+                    </div>
                   </div>
-                  <div className="text-xs font-extrabold">
-                    {lang === 'fa' ? anim.name_fa : anim.name_en}
-                  </div>
-                  <p className="mt-1 text-[11px] text-[var(--muted)]">
-                    {lang === 'fa' ? anim.description_fa : anim.description_en}
-                  </p>
-                </button>
+
+                  {form.bg_color && (
+                    <button
+                      type="button"
+                      onClick={() => setForm({ ...form, bg_color: '' })}
+                      className="brutal-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold"
+                    >
+                      <RotateCcw size={13} />
+                      <span>{t('animBgColorReset')}</span>
+                    </button>
+                  )}
+                </div>
               )
-            })}
+            })()}
+
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {bgAnimations.map((anim) => {
+                const active = form.bg_animation === anim.id
+                const vis = animVisual(anim.id)
+                const previewBg = active && form.bg_color ? form.bg_color : vis.bg
+                return (
+                  <button
+                    key={anim.id}
+                    type="button"
+                    onClick={() =>
+                      setForm({ ...form, bg_mode: 'animation', bg_animation: anim.id })
+                    }
+                    className={`border-2 p-3 text-start transition-transform hover:-translate-y-0.5 ${
+                      active
+                        ? 'border-[var(--border)] bg-[var(--surface-alt)] brutal-shadow'
+                        : 'border-[var(--border-subtle)] bg-[var(--bg)]'
+                    }`}
+                  >
+                    <div
+                      className="relative mb-2.5 flex h-16 w-full items-center justify-center border border-[var(--border-subtle)]"
+                      style={{ background: previewBg, color: vis.accent }}
+                    >
+                      {vis.icon}
+                      {active && (
+                        <span className="absolute end-1.5 top-1.5 inline-flex h-5 w-5 items-center justify-center border border-[var(--border)] bg-[var(--invert-bg)] text-[var(--invert-fg)]">
+                          <Check size={12} strokeWidth={3} />
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-extrabold">
+                        {lang === 'fa' ? anim.name_fa : anim.name_en}
+                      </span>
+                      <span
+                        title={anim.default_color}
+                        className="inline-block h-3.5 w-3.5 shrink-0 border border-[var(--border-subtle)]"
+                        style={{ backgroundColor: anim.default_color }}
+                      />
+                    </div>
+                    <p className="mt-1 text-[11px] text-[var(--muted)]">
+                      {lang === 'fa' ? anim.description_fa : anim.description_en}
+                    </p>
+                  </button>
+                )
+              })}
+            </div>
           </div>
         )}
       </section>

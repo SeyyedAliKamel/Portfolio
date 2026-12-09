@@ -39,6 +39,7 @@ def _row_to_portfolio_response(row) -> PortfolioResponse:
         bg_mode=row["bg_mode"],
         bg_preset=row["bg_preset"],
         bg_animation=row["bg_animation"],
+        bg_color=row["bg_color"],
         has_bg_image=has_bg_image,
         background_url=f"/users/{user_id}/background" if has_bg_image else None,
         has_uploaded_html=has_uploaded_html,
@@ -115,6 +116,7 @@ def update_my_portfolio(payload: PortfolioUpdate, user: dict = Depends(get_curre
                 bg_mode = ?,
                 bg_preset = ?,
                 bg_animation = ?,
+                bg_color = ?,
                 updated_at = ?
             WHERE user_id = ?
             """,
@@ -135,6 +137,7 @@ def update_my_portfolio(payload: PortfolioUpdate, user: dict = Depends(get_curre
                 payload.bg_mode,
                 payload.bg_preset,
                 payload.bg_animation,
+                payload.bg_color,
                 now,
                 user["id"],
             ),
@@ -171,6 +174,7 @@ def preview_portfolio(payload: PortfolioUpdate, user: dict = Depends(get_current
             "bg_mode": payload.bg_mode,
             "bg_preset": payload.bg_preset,
             "bg_animation": payload.bg_animation,
+            "bg_color": payload.bg_color,
             "bg_filename": row["bg_filename"],
             "avatar_filename": row["avatar_filename"],
             "resume_filename": row["resume_filename"],

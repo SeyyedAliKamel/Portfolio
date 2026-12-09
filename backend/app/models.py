@@ -71,6 +71,7 @@ class PortfolioUpdate(BaseModel):
     bg_mode: BgMode = "theme"
     bg_preset: str = "geometric-horizon"
     bg_animation: str = "stars"
+    bg_color: str = ""
 
 
 class PortfolioResponse(BaseModel):
@@ -92,6 +93,7 @@ class PortfolioResponse(BaseModel):
     bg_mode: BgMode
     bg_preset: str
     bg_animation: str
+    bg_color: str
     has_bg_image: bool
     background_url: Optional[str]
     has_uploaded_html: bool

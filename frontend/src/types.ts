@@ -76,6 +76,7 @@ export interface Portfolio {
   bg_mode: BgMode
   bg_preset: string
   bg_animation: string
+  bg_color: string
   has_bg_image: boolean
   background_url: string | null
   has_uploaded_html: boolean
@@ -107,6 +108,7 @@ export interface PortfolioUpdatePayload {
   bg_mode: BgMode
   bg_preset: string
   bg_animation: string
+  bg_color: string
 }
 
 export interface BgPresetMeta {
@@ -122,6 +124,7 @@ export interface BgAnimationMeta {
   name_en: string
   description_fa: string
   description_en: string
+  default_color: string
 }
 
 export interface PublicPortfolioCard {

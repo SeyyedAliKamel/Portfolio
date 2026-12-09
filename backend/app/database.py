@@ -62,6 +62,7 @@ def init_db() -> None:
                 bg_mode TEXT NOT NULL DEFAULT 'theme',
                 bg_preset TEXT NOT NULL DEFAULT 'geometric-horizon',
                 bg_animation TEXT NOT NULL DEFAULT 'stars',
+                bg_color TEXT NOT NULL DEFAULT '',
                 bg_filename TEXT NOT NULL DEFAULT '',
                 views INTEGER NOT NULL DEFAULT 0,
                 created_at TEXT NOT NULL,
@@ -88,6 +89,7 @@ def init_db() -> None:
             "bg_mode": "ALTER TABLE portfolios ADD COLUMN bg_mode TEXT NOT NULL DEFAULT 'theme'",
             "bg_preset": "ALTER TABLE portfolios ADD COLUMN bg_preset TEXT NOT NULL DEFAULT 'geometric-horizon'",
             "bg_animation": "ALTER TABLE portfolios ADD COLUMN bg_animation TEXT NOT NULL DEFAULT 'stars'",
+            "bg_color": "ALTER TABLE portfolios ADD COLUMN bg_color TEXT NOT NULL DEFAULT ''",
             "bg_filename": "ALTER TABLE portfolios ADD COLUMN bg_filename TEXT NOT NULL DEFAULT ''",
         }
         for col, stmt in migrations.items():

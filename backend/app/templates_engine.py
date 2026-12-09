@@ -1126,4 +1126,5 @@ def render_portfolio_html(portfolio: Dict[str, Any], raw_override_html: str = ""
         bg_preset=str(portfolio.get("bg_preset") or "geometric-horizon"),
         bg_animation=str(portfolio.get("bg_animation") or "stars"),
         background_url=background_url,
+        bg_color=str(portfolio.get("bg_color") or ""),
     )

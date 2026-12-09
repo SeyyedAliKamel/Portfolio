@@ -1,5 +1,8 @@
 import base64
+import re
 from typing import Dict, List
+
+HEX_COLOR_RE = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
 
 
 def _svg_data_uri(svg: str) -> str:
@@ -135,6 +138,7 @@ BG_ANIMATIONS: List[Dict[str, str]] = [
         "name_en": "Twinkling Stars",
         "description_fa": "آسمان شب با ستاره‌های چشمک‌زن و شهاب‌سنگ",
         "description_en": "Deep space sky with multi-depth twinkling stars & shooting star",
+        "default_color": "#05070d",
     },
     {
         "id": "aurora",
@@ -142,6 +146,7 @@ BG_ANIMATIONS: List[Dict[str, str]] = [
         "name_en": "Northern Auroras",
         "description_fa": "امواج نوری سبز، فیروزه‌ای و بنفش در پس‌زمینه",
         "description_en": "Flowing emerald, cyan, and violet aurora curtains",
+        "default_color": "#000000",
     },
     {
         "id": "glows",
@@ -149,6 +154,7 @@ BG_ANIMATIONS: List[Dict[str, str]] = [
         "name_en": "Color Glows",
         "description_fa": "گوی‌های نوری شناور با طیف رنگی ملایم",
         "description_en": "Drifting ambient neon color orbs and soft gradients",
+        "default_color": "#0a0910",
     },
     {
         "id": "molecules",
@@ -156,6 +162,7 @@ BG_ANIMATIONS: List[Dict[str, str]] = [
         "name_en": "Animated Molecules",
         "description_fa": "شبکه ذرات و پیوندهای مولکولی متحرک روی بوم",
         "description_en": "Live canvas network of floating nodes and molecular bonds",
+        "default_color": "#060913",
     },
     {
         "id": "sakura-petals",
@@ -163,6 +170,7 @@ BG_ANIMATIONS: List[Dict[str, str]] = [
         "name_en": "Falling Cherry Blossoms",
         "description_fa": "گلبرگ‌های معلق و آرام ساکورا روی صفحه",
         "description_en": "Gentle drifting cherry blossom petals across the page",
+        "default_color": "#fff5f7",
     },
     {
         "id": "particles",
@@ -170,6 +178,7 @@ BG_ANIMATIONS: List[Dict[str, str]] = [
         "name_en": "Cyber Particles",
         "description_fa": "ذرات نوری صعودی و خطوط مدرن تکنولوژیک",
         "description_en": "Rising luminous motes and futuristic grid particles",
+        "default_color": "#070b12",
     },
     {
         "id": "coding",
@@ -177,6 +186,7 @@ BG_ANIMATIONS: List[Dict[str, str]] = [
         "name_en": "Semi-Transparent Code",
         "description_fa": "نوشته شدن خودکار خطوط کد نیمه‌شفاف در پس‌زمینه",
         "description_en": "Live semi-transparent monospace code typing across the backdrop",
+        "default_color": "#080a0f",
     },
     {
         "id": "emojis",
@@ -184,6 +194,7 @@ BG_ANIMATIONS: List[Dict[str, str]] = [
         "name_en": "Falling Random Emojis",
         "description_fa": "بارش ایموجی‌های تصادفی و شاد در پس‌زمینه",
         "description_en": "Playful random emojis drifting and rotating down the screen",
+        "default_color": "#0b0b10",
     },
     {
         "id": "dvd",
@@ -191,6 +202,7 @@ BG_ANIMATIONS: List[Dict[str, str]] = [
         "name_en": "Bouncing DVD Logo",
         "description_fa": "انیمیشن نوستالژیک لوگوی DVD با تغییر رنگ در برخورد به لبه‌ها",
         "description_en": "Classic bouncing DVD screensaver changing color on every wall bounce",
+        "default_color": "#050507",
     },
 ]
 
@@ -547,6 +559,7 @@ def inject_portfolio_background(
     bg_preset: str,
     bg_animation: str,
     background_url: str = "",
+    bg_color: str = "",
 ) -> str:
     """Overlay a static preset image, uploaded background image, or animated background layer."""
     if not bg_mode or bg_mode == "theme":
@@ -573,7 +586,12 @@ def inject_portfolio_background(
 </style>
 <div id="portfolio-bg-layer"></div>"""
     elif bg_mode == "animation":
-        layer_html = _animation_markup(bg_animation or "stars")
+        anim_key = bg_animation or "stars"
+        layer_html = _animation_markup(anim_key)
+        clean_color = (bg_color or "").strip()
+        if clean_color and HEX_COLOR_RE.match(clean_color):
+            prop = "background-color" if anim_key == "particles" else "background"
+            layer_html += f"\n<style>#portfolio-bg-layer {{ {prop}: {clean_color} !important; }}</style>"
     else:
         return rendered_html
 
