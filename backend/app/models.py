@@ -10,6 +10,9 @@ TemplateId = Literal[
     "cyber-terminal",
     "bauhaus-pop",
     "acid-brutal",
+    "sakura-blossom",
+    "emerald-studio",
+    "sunset-synth",
 ]
 LinkPlatform = Literal[
     "github",

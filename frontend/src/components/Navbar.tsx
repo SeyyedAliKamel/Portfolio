@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import {
   ChevronDown,
   Cpu,
+  Flower2,
   Languages,
   LogOut,
   Moon,
@@ -9,7 +10,9 @@ import {
   Shapes,
   Sparkles,
   Sun,
+  Sunset,
   Terminal,
+  Trees,
   Zap,
 } from 'lucide-react'
 import { useApp } from '../context/AppContext'
@@ -82,6 +85,33 @@ const THEME_OPTIONS: {
     swatchBg: '#f7f2e7',
     swatchAccent: '#1d4ed8',
     radius: '999px',
+    borderW: '2.5px',
+  },
+  {
+    id: 'sakura',
+    labelKey: 'themeSakura',
+    icon: <Flower2 size={13} />,
+    swatchBg: '#fff5f7',
+    swatchAccent: '#ec4899',
+    radius: '999px',
+    borderW: '1.5px',
+  },
+  {
+    id: 'emerald',
+    labelKey: 'themeEmerald',
+    icon: <Trees size={13} />,
+    swatchBg: '#04120c',
+    swatchAccent: '#34d399',
+    radius: '4px',
+    borderW: '2px',
+  },
+  {
+    id: 'sunset',
+    labelKey: 'themeSunset',
+    icon: <Sunset size={13} />,
+    swatchBg: '#140812',
+    swatchAccent: '#fb7185',
+    radius: '6px',
     borderW: '2.5px',
   },
 ]

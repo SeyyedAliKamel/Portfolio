@@ -1,4 +1,15 @@
-import { Check, Columns2, FileText, Grid2x2, Shapes, Terminal, Zap } from 'lucide-react'
+import {
+  Check,
+  Columns2,
+  FileText,
+  Flower2,
+  Grid2x2,
+  Shapes,
+  Sunset,
+  Terminal,
+  Trees,
+  Zap,
+} from 'lucide-react'
 import type { HtmlTemplateMeta, TemplateId } from '../types'
 
 interface ThemeVisualMeta {
@@ -11,7 +22,7 @@ interface ThemeVisualMeta {
   accent: string
   accentText: string
   shadow: string
-  layout: 'grid' | 'cv' | 'split' | 'cyber' | 'bauhaus' | 'acid'
+  layout: 'grid' | 'cv' | 'split' | 'cyber' | 'bauhaus' | 'acid' | 'sakura' | 'emerald' | 'sunset'
 }
 
 const THEME_VISUALS: Record<TemplateId, ThemeVisualMeta> = {
@@ -87,9 +98,82 @@ const THEME_VISUALS: Record<TemplateId, ThemeVisualMeta> = {
     shadow: '#4d7c0f',
     layout: 'acid',
   },
+  'sakura-blossom': {
+    icon: <Flower2 size={16} />,
+    bg: '#fff0f5',
+    surface: '#ffffff',
+    fg: '#500724',
+    muted: '#db2777',
+    border: '#f472b6',
+    accent: '#db2777',
+    accentText: '#ffffff',
+    shadow: '#f9a8d4',
+    layout: 'sakura',
+  },
+  'emerald-studio': {
+    icon: <Trees size={16} />,
+    bg: '#04120c',
+    surface: '#081f15',
+    fg: '#ecfdf5',
+    muted: '#6ee7b7',
+    border: '#34d399',
+    accent: '#34d399',
+    accentText: '#04120c',
+    shadow: '#059669',
+    layout: 'emerald',
+  },
+  'sunset-synth': {
+    icon: <Sunset size={16} />,
+    bg: '#140812',
+    surface: '#210d1d',
+    fg: '#fff1f2',
+    muted: '#fdba74',
+    border: '#fb7185',
+    accent: '#fb923c',
+    accentText: '#140812',
+    shadow: '#e11d48',
+    layout: 'sunset',
+  },
 }
 
 function MiniThemePreview({ meta }: { meta: ThemeVisualMeta }) {
+  if (meta.layout === 'sakura') {
+    return (
+      <div
+        className="relative flex h-24 w-full flex-col justify-between overflow-hidden p-2.5"
+        style={{ background: 'linear-gradient(150deg, #fff5f7, #ffe4ec)' }}
+      >
+        <span className="absolute end-3 top-2 h-2.5 w-2 rounded-full bg-[#f472b6] opacity-70" />
+        <span className="absolute start-6 bottom-2 h-2 w-2 rounded-full bg-[#ec4899] opacity-50" />
+        <div
+          className="flex items-center justify-between border p-2"
+          style={{
+            backgroundColor: meta.surface,
+            borderColor: meta.border,
+            borderRadius: '10px',
+            boxShadow: `0 4px 10px ${meta.shadow}`,
+          }}
+        >
+          <div className="space-y-1">
+            <div className="h-2 w-16 rounded-full" style={{ backgroundColor: meta.fg }} />
+            <div className="h-1.5 w-11 rounded-full" style={{ backgroundColor: meta.muted }} />
+          </div>
+          <div
+            className="h-6 w-6 border"
+            style={{ borderColor: meta.border, backgroundColor: '#fce7f3', borderRadius: '8px' }}
+          />
+        </div>
+        <div className="flex gap-1.5">
+          <div className="h-3 w-12 rounded-full" style={{ backgroundColor: meta.accent }} />
+          <div
+            className="h-3 w-10 rounded-full border"
+            style={{ borderColor: meta.border, backgroundColor: meta.surface }}
+          />
+        </div>
+      </div>
+    )
+  }
+
   if (meta.layout === 'split') {
     return (
       <div
@@ -192,6 +276,7 @@ function MiniThemePreview({ meta }: { meta: ThemeVisualMeta }) {
           backgroundColor: meta.surface,
           borderColor: meta.border,
           boxShadow: `3px 3px 0 ${meta.shadow}`,
+          borderRadius: meta.layout === 'emerald' || meta.layout === 'sunset' ? '4px' : '0px',
         }}
       >
         <div className="space-y-1">

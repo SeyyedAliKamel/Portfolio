@@ -479,6 +479,240 @@ TEMPLATE_ACID_BRUTAL = """<!DOCTYPE html>
 </html>"""
 
 
+TEMPLATE_SAKURA_BLOSSOM = """<!DOCTYPE html>
+<html lang="fa" dir="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{name}} — Sakura Blossom</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: linear-gradient(160deg, #fff5f7 0%, #ffe4ec 55%, #fdf2f8 100%);
+      color: #3b0724; font-family: 'Vazirmatn', sans-serif; line-height: 1.75;
+      min-height: 100vh; overflow-x: hidden; position: relative;
+    }
+    a { color: inherit; text-decoration: none; }
+    .petals { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .petal {
+      position: absolute; top: -30px; width: 14px; height: 18px;
+      background: radial-gradient(circle at 30% 30%, #fbcfe8, #f472b6);
+      border-radius: 80% 0 80% 20%; opacity: 0.65;
+      animation: fall linear infinite;
+    }
+    .petal:nth-child(1) { left: 8%; animation-duration: 11s; animation-delay: 0s; }
+    .petal:nth-child(2) { left: 22%; animation-duration: 14s; animation-delay: 2s; width: 11px; height: 14px; }
+    .petal:nth-child(3) { left: 41%; animation-duration: 10s; animation-delay: 4s; }
+    .petal:nth-child(4) { left: 63%; animation-duration: 15s; animation-delay: 1s; width: 16px; height: 20px; }
+    .petal:nth-child(5) { left: 79%; animation-duration: 12s; animation-delay: 3s; }
+    .petal:nth-child(6) { left: 91%; animation-duration: 13s; animation-delay: 5s; width: 12px; height: 15px; }
+    @keyframes fall {
+      0% { transform: translateY(-20px) rotate(0deg) translateX(0); opacity: 0; }
+      15% { opacity: 0.7; }
+      85% { opacity: 0.65; }
+      100% { transform: translateY(105vh) rotate(320deg) translateX(35px); opacity: 0; }
+    }
+    .wrap { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 36px 20px 64px; }
+    .hero {
+      display: grid; grid-template-columns: 1fr auto; gap: 24px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(8px);
+      border: 2px solid #f472b6; border-radius: 22px; padding: 30px; margin-bottom: 22px;
+      box-shadow: 0 12px 32px rgba(244, 114, 182, 0.22);
+    }
+    @media (max-width: 700px) { .hero { grid-template-columns: 1fr; } }
+    .avatar {
+      width: 128px; height: 128px; object-fit: cover; border-radius: 22px;
+      border: 3px solid #ec4899; box-shadow: 0 6px 18px rgba(236, 72, 153, 0.25);
+    }
+    .name { margin: 0 0 6px; font-size: clamp(28px, 4vw, 40px); font-weight: 800; color: #500724; }
+    .title { margin: 0 0 12px; font-size: 18px; font-weight: 700; color: #db2777; }
+    .bio { color: #831843; margin: 0 0 18px; max-width: 65ch; }
+    .badge {
+      display: inline-block; background: #fce7f3; color: #be185d; border: 1.5px solid #f472b6;
+      border-radius: 999px; padding: 3px 12px; font-size: 12px; font-weight: 800; margin-bottom: 10px;
+    }
+    .meta-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 20px;
+    }
+    .meta-cell {
+      background: rgba(255, 255, 255, 0.82); border: 1.5px solid #fbcfe8; border-radius: 16px; padding: 12px 16px;
+    }
+    .meta-label { font-size: 11px; color: #be185d; font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+    .meta-val { font-size: 14px; font-weight: 700; margin-top: 3px; color: #500724; word-break: break-word; }
+    .links-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .link-btn, .resume-btn {
+      display: inline-flex; align-items: center; gap: 8px; border-radius: 999px;
+      border: 1.5px solid #f472b6; background: #ffffff; color: #9d174d;
+      padding: 9px 16px; font-size: 13px; font-weight: 700; transition: 0.15s;
+    }
+    .link-btn:hover { background: #fce7f3; border-color: #db2777; }
+    .resume-btn { background: #db2777; border-color: #db2777; color: #ffffff; }
+    .resume-btn:hover { background: #be185d; }
+    .sections { display: grid; gap: 18px; }
+    .section-card {
+      background: rgba(255, 255, 255, 0.88); border: 1.5px solid #f9a8d4;
+      border-radius: 20px; padding: 22px 24px; box-shadow: 0 8px 24px rgba(244, 114, 182, 0.14);
+    }
+    .section-card h2 {
+      margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px dashed #f9a8d4;
+      font-size: 20px; font-weight: 800; color: #831843;
+    }
+    .section-body a { color: #db2777; text-decoration: underline; }
+    .section-body ul, .section-body ol { padding-inline-start: 22px; }
+  </style>
+</head>
+<body>
+  <div class="petals" aria-hidden="true">
+    <span class="petal"></span><span class="petal"></span><span class="petal"></span>
+    <span class="petal"></span><span class="petal"></span><span class="petal"></span>
+  </div>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        {{open_to_job_badge}}
+        <h1 class="name">{{name}}</h1>
+        <p class="title">{{title}}</p>
+        <p class="bio">{{bio}}</p>
+        {{resume_button_html}}
+      </div>
+      <div>{{avatar_html}}</div>
+    </section>
+    <div class="meta-grid">
+      <div class="meta-cell"><div class="meta-label">PHONE</div><div class="meta-val">{{phone}}</div></div>
+      <div class="meta-cell"><div class="meta-label">EMAIL</div><div class="meta-val">{{email}}</div></div>
+      <div class="meta-cell"><div class="meta-label">LOCATION</div><div class="meta-val">{{location}}</div></div>
+    </div>
+    <div class="links-row">{{links_html}}</div>
+    <div class="sections">{{sections_html}}</div>
+  </div>
+</body>
+</html>"""
+
+
+TEMPLATE_EMERALD_STUDIO = """<!DOCTYPE html>
+<html lang="fa" dir="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{name}} — Emerald Studio</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #04120c; color: #ecfdf5; font-family: 'Vazirmatn', sans-serif; line-height: 1.75; }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 32px 20px 64px; }
+    .hero {
+      display: grid; grid-template-columns: 1fr auto; gap: 24px;
+      border: 2px solid #34d399; border-radius: 6px; background: #081f15; padding: 28px; margin-bottom: 22px;
+      box-shadow: 5px 5px 0 #059669;
+    }
+    @media (max-width: 700px) { .hero { grid-template-columns: 1fr; } }
+    .avatar { width: 128px; height: 128px; object-fit: cover; border-radius: 6px; border: 2px solid #34d399; }
+    .name { margin: 0 0 6px; font-size: clamp(28px, 4vw, 42px); font-weight: 800; color: #ffffff; }
+    .title { margin: 0 0 12px; font-size: 18px; color: #6ee7b7; font-weight: 700; }
+    .bio { color: #a7f3d0; margin: 0 0 18px; max-width: 66ch; }
+    .badge { display: inline-block; background: #34d399; color: #04120c; border-radius: 4px; padding: 3px 10px; font-size: 12px; font-weight: 800; margin-bottom: 10px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 18px; border: 1px solid #065f46; border-radius: 4px; background: #061810; padding: 12px 18px; margin-bottom: 20px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #6ee7b7; }
+    .links-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .link-btn, .resume-btn {
+      display: inline-flex; align-items: center; gap: 8px; border-radius: 4px;
+      border: 2px solid #34d399; background: #081f15; color: #6ee7b7;
+      padding: 10px 15px; font-size: 13px; font-weight: 700; transition: 0.15s;
+    }
+    .link-btn:hover { background: #34d399; color: #04120c; }
+    .resume-btn { background: #34d399; color: #04120c; }
+    .resume-btn:hover { background: #6ee7b7; }
+    .sections { display: grid; gap: 18px; }
+    .section-card { border: 2px solid #059669; border-radius: 6px; background: #071b12; padding: 22px; }
+    .section-card h2 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid #065f46; font-size: 20px; font-weight: 800; color: #6ee7b7; }
+    .section-body a { color: #34d399; text-decoration: underline; }
+    .section-body ul, .section-body ol { padding-inline-start: 22px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        {{open_to_job_badge}}
+        <h1 class="name">{{name}}</h1>
+        <p class="title">{{title}}</p>
+        <p class="bio">{{bio}}</p>
+        {{resume_button_html}}
+      </div>
+      <div>{{avatar_html}}</div>
+    </section>
+    <div class="meta"><span>{{phone}}</span><span>{{email}}</span><span>{{location}}</span></div>
+    <div class="links-row">{{links_html}}</div>
+    <div class="sections">{{sections_html}}</div>
+  </div>
+</body>
+</html>"""
+
+
+TEMPLATE_SUNSET_SYNTH = """<!DOCTYPE html>
+<html lang="fa" dir="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{name}} — Sunset Synth</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: linear-gradient(180deg, #140812 0%, #240c1e 100%);
+      color: #fff1f2; font-family: 'Vazirmatn', sans-serif; line-height: 1.75; min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1020px; margin: 0 auto; padding: 32px 20px 64px; }
+    .hero {
+      display: grid; grid-template-columns: 1fr auto; gap: 24px;
+      border: 2.5px solid #fb7185; border-radius: 6px; background: #210d1d; padding: 28px; margin-bottom: 22px;
+      box-shadow: 6px 6px 0 #e11d48;
+    }
+    @media (max-width: 700px) { .hero { grid-template-columns: 1fr; } }
+    .avatar { width: 128px; height: 128px; object-fit: cover; border: 2.5px solid #fb923c; border-radius: 6px; }
+    .name { margin: 0 0 6px; font-size: clamp(28px, 4vw, 42px); font-weight: 800; color: #ffffff; }
+    .title { margin: 0 0 12px; font-size: 18px; color: #fdba74; font-weight: 700; }
+    .bio { color: #fecdd3; margin: 0 0 18px; max-width: 66ch; }
+    .badge { display: inline-block; background: linear-gradient(90deg, #fb7185, #fb923c); color: #140812; padding: 3px 10px; font-size: 12px; font-weight: 800; margin-bottom: 10px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 18px; border: 1.5px solid #9f1239; background: #1a0a17; padding: 12px 18px; margin-bottom: 20px; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #fda4af; }
+    .links-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .link-btn, .resume-btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      border: 2px solid #fb7185; background: #210d1d; color: #fecdd3;
+      padding: 10px 15px; font-size: 13px; font-weight: 700; transition: 0.15s;
+    }
+    .link-btn:hover { background: #fb7185; color: #140812; }
+    .resume-btn { background: linear-gradient(90deg, #fb7185, #fb923c); border-color: #fb923c; color: #140812; }
+    .resume-btn:hover { opacity: 0.9; }
+    .sections { display: grid; gap: 18px; }
+    .section-card { border: 2px solid #be123c; border-radius: 6px; background: #1b0a17; padding: 22px; }
+    .section-card h2 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid #881337; font-size: 20px; font-weight: 800; color: #fdba74; }
+    .section-body a { color: #fb923c; text-decoration: underline; }
+    .section-body ul, .section-body ol { padding-inline-start: 22px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        {{open_to_job_badge}}
+        <h1 class="name">{{name}}</h1>
+        <p class="title">{{title}}</p>
+        <p class="bio">{{bio}}</p>
+        {{resume_button_html}}
+      </div>
+      <div>{{avatar_html}}</div>
+    </section>
+    <div class="meta"><span>{{phone}}</span><span>{{email}}</span><span>{{location}}</span></div>
+    <div class="links-row">{{links_html}}</div>
+    <div class="sections">{{sections_html}}</div>
+  </div>
+</body>
+</html>"""
+
+
 TEMPLATES_CATALOG = [
     {
         "id": "brutalist-grid",
@@ -527,6 +761,30 @@ TEMPLATES_CATALOG = [
         "description_fa": "پس‌زمینه زغالی تیره با حاشیه‌ها و نشان‌های لیمویی تند",
         "description_en": "Deep obsidian layout with sharp acid-lime accents",
         "html": TEMPLATE_ACID_BRUTAL,
+    },
+    {
+        "id": "sakura-blossom",
+        "name_fa": "شکوفه گیلاس (ساکورا)",
+        "name_en": "Cherry Blossom (Sakura)",
+        "description_fa": "تم صورتی لطیف با گلبرگ‌های متحرک شکوفه گیلاس و کارت‌های گرد",
+        "description_en": "Blush cherry blossom palette with drifting sakura petals and rounded cards",
+        "html": TEMPLATE_SAKURA_BLOSSOM,
+    },
+    {
+        "id": "emerald-studio",
+        "name_fa": "استودیو زمردی",
+        "name_en": "Emerald Forest Studio",
+        "description_fa": "زمینه سبز تیره جنگلی با خطوط زمردی و چیدمان مدرن",
+        "description_en": "Deep evergreen canvas with crisp mint-emerald highlights",
+        "html": TEMPLATE_EMERALD_STUDIO,
+    },
+    {
+        "id": "sunset-synth",
+        "name_fa": "غروب نئون (سان‌ست)",
+        "name_en": "Sunset Synthwave",
+        "description_fa": "تم غروب مرجانی و کهربایی با کنتراست مدرن",
+        "description_en": "Warm twilight coral and amber gradient accents",
+        "html": TEMPLATE_SUNSET_SYNTH,
     },
 ]
 

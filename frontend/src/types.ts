@@ -1,5 +1,14 @@
 export type Lang = 'fa' | 'en'
-export type Theme = 'dark' | 'light' | 'cyber' | 'acid' | 'violet' | 'bauhaus'
+export type Theme =
+  | 'dark'
+  | 'light'
+  | 'cyber'
+  | 'acid'
+  | 'violet'
+  | 'bauhaus'
+  | 'sakura'
+  | 'emerald'
+  | 'sunset'
 export type HtmlMode = 'template' | 'custom' | 'upload'
 export type TemplateId =
   | 'brutalist-grid'
@@ -8,6 +17,9 @@ export type TemplateId =
   | 'cyber-terminal'
   | 'bauhaus-pop'
   | 'acid-brutal'
+  | 'sakura-blossom'
+  | 'emerald-studio'
+  | 'sunset-synth'
 
 export type LinkPlatform =
   | 'github'

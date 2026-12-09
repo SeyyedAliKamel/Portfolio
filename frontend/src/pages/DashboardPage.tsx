@@ -47,6 +47,9 @@ const THEME_TO_TEMPLATE: Record<Theme, TemplateId> = {
   acid: 'acid-brutal',
   violet: 'editorial-split',
   bauhaus: 'bauhaus-pop',
+  sakura: 'sakura-blossom',
+  emerald: 'emerald-studio',
+  sunset: 'sunset-synth',
 }
 
 export function DashboardPage() {

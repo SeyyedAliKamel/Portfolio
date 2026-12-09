@@ -3,7 +3,17 @@ import { api } from '../api/client'
 import { translations, type TranslationKey } from '../i18n/translations'
 import type { Lang, Theme, User } from '../types'
 
-const VALID_THEMES: Theme[] = ['dark', 'light', 'cyber', 'acid', 'violet', 'bauhaus']
+const VALID_THEMES: Theme[] = [
+  'dark',
+  'light',
+  'cyber',
+  'acid',
+  'violet',
+  'bauhaus',
+  'sakura',
+  'emerald',
+  'sunset',
+]
 
 interface AppContextValue {
   lang: Lang
