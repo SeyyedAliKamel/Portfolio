@@ -51,7 +51,7 @@ export function DashboardPage() {
   const [form, setForm] = useState<PortfolioUpdatePayload | null>(null)
   const [previewHtml, setPreviewHtml] = useState('')
   const [previewSyncing, setPreviewSyncing] = useState(false)
-  const [previewWindow, setPreviewWindow] = useState<'minimized' | 'open' | 'maximized'>('open')
+  const [previewWindow, setPreviewWindow] = useState<'minimized' | 'open' | 'maximized'>('minimized')
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
@@ -676,22 +676,12 @@ export function DashboardPage() {
       </section>
 
       {/* Floating Chat-Like Live Preview Popup */}
-      {previewWindow === 'minimized' ? (
-        <button
-          type="button"
-          onClick={() => setPreviewWindow('open')}
-          className="brutal-glare-btn fixed bottom-5 end-5 z-50 inline-flex items-center gap-2 px-4 py-3 text-xs font-extrabold shadow-lg"
-        >
-          <span className="h-2.5 w-2.5 animate-pulse bg-[var(--glare-accent)]" />
-          <Eye size={16} />
-          <span>{t('previewTitle')}</span>
-        </button>
-      ) : (
+      {previewWindow !== 'minimized' && (
         <div
           className={`brutal-box brutal-shadow fixed z-50 flex flex-col overflow-hidden ${
             previewWindow === 'maximized'
               ? 'inset-3 md:inset-6'
-              : 'bottom-4 end-4 h-[min(480px,calc(100vh-140px))] w-[min(94vw,470px)]'
+              : 'bottom-20 end-5 h-[min(460px,calc(100vh-170px))] w-[min(94vw,470px)]'
           }`}
         >
           <div className="flex items-center justify-between gap-2 border-b-2 border-[var(--border)] bg-[var(--surface-alt)] px-3 py-2">
@@ -746,6 +736,21 @@ export function DashboardPage() {
             className="w-full flex-1 bg-white"
           />
         </div>
+      )}
+
+      {/* Always-visible floating chat-style Live Preview button while in Editor */}
+      {previewWindow !== 'maximized' && (
+        <button
+          type="button"
+          onClick={() =>
+            setPreviewWindow((prev) => (prev === 'minimized' ? 'open' : 'minimized'))
+          }
+          className="brutal-glare-btn fixed bottom-5 end-5 z-50 inline-flex items-center gap-2 px-4 py-3 text-xs font-extrabold shadow-lg"
+        >
+          <span className="h-2.5 w-2.5 animate-pulse bg-[var(--glare-accent)]" />
+          {previewWindow === 'open' ? <Minus size={16} /> : <Eye size={16} />}
+          <span>{t('previewTitle')}</span>
+        </button>
       )}
     </main>
   )
