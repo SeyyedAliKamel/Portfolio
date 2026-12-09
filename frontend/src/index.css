@@ -483,12 +483,109 @@ html[data-theme='acid'] h2 {
   letter-spacing: 0.02em;
 }
 
+/* Cyber: Chamfered HUD corners + subtle CRT scanlines */
+html[data-theme='cyber'] .brutal-box {
+  clip-path: polygon(
+    0 0,
+    calc(100% - 14px) 0,
+    100% 14px,
+    100% 100%,
+    14px 100%,
+    0 calc(100% - 14px)
+  );
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(34, 211, 238, 0.03) 0px,
+    rgba(34, 211, 238, 0.03) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+/* Acid: Punk zine uppercase headers + dashed hazard dividers */
+html[data-theme='acid'] h1,
+html[data-theme='acid'] h2 {
+  text-transform: uppercase;
+}
+html[data-theme='acid'] .brutal-box {
+  border-style: solid;
+}
+html[data-theme='acid'] .brutal-btn:hover {
+  transform: translate(-2px, -2px) skewX(-2deg);
+}
+
+/* Bauhaus: Constructivist top accent strip */
+html[data-theme='bauhaus'] .brutal-box {
+  border-top: 6px solid #1d4ed8;
+}
+
+/* Emerald: Botanical blueprint inset double-frame */
+html[data-theme='emerald'] .brutal-box {
+  outline: 1px solid rgba(52, 211, 153, 0.28);
+  outline-offset: -6px;
+}
+
+/* Sunset: Retro synthwave horizon scanlines & gradient accent */
+html[data-theme='sunset'] .bg-animated-grid {
+  background-image:
+    linear-gradient(to bottom, rgba(251, 113, 133, 0.07) 1px, transparent 1px),
+    linear-gradient(to right, rgba(251, 146, 60, 0.05) 1px, transparent 1px);
+  background-size: 100% 24px, 48px 100%;
+}
+html[data-theme='sunset'] .brutal-box {
+  border-top: 4px solid #fb923c;
+  box-shadow: 0 0 18px rgba(251, 113, 133, 0.16), 5px 5px 0 var(--shadow);
+}
+
+/* Banana: Playful comic polka-dot background + bouncy press */
+html[data-theme='banana'] .bg-animated-grid {
+  background-image: radial-gradient(rgba(234, 179, 8, 0.35) 2px, transparent 2px);
+  background-size: 24px 24px;
+}
+html[data-theme='banana'] .brutal-btn:hover,
+html[data-theme='banana'] .brutal-btn-primary:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 3px 3px 0 var(--border);
+}
+
+/* Royal: Aristocratic diamond lattice + metallic gold inner crest */
+html[data-theme='royal'] .bg-animated-grid {
+  background-image:
+    repeating-linear-gradient(45deg, rgba(212, 175, 55, 0.045) 0, rgba(212, 175, 55, 0.045) 1px, transparent 1px, transparent 26px),
+    repeating-linear-gradient(-45deg, rgba(153, 27, 27, 0.08) 0, rgba(153, 27, 27, 0.08) 1px, transparent 1px, transparent 26px);
+  background-size: 36px 36px;
+}
+html[data-theme='royal'] .brutal-box {
+  border-top: 3px solid #d4af37;
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.32), 5px 5px 0 #7f1d1d;
+}
+
+/* Amethyst: Crystalline faceted purple gradient + inner orchid bevel */
+html[data-theme='amethyst'] .bg-animated-grid {
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(168, 85, 247, 0.2), transparent 45%),
+    radial-gradient(circle at 80% 80%, rgba(232, 121, 249, 0.15), transparent 45%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px;
+}
+html[data-theme='amethyst'] .brutal-box {
+  background: linear-gradient(145deg, rgba(35, 18, 62, 0.92), rgba(20, 10, 36, 0.92));
+  box-shadow: inset 0 1px 0 rgba(232, 121, 249, 0.28), 0 10px 28px rgba(168, 85, 247, 0.25);
+}
+
 html[data-theme='violet'] .brutal-box,
 html[data-theme='violet'] .brutal-btn,
 html[data-theme='violet'] .brutal-btn-primary,
 html[data-theme='violet'] .brutal-input,
-html[data-theme='sakura'] .brutal-box {
+html[data-theme='sakura'] .brutal-box,
+html[data-theme='amethyst'] .brutal-box {
   backdrop-filter: blur(8px);
+}
+
+html[data-theme='sakura'] .brutal-box {
+  background-color: rgba(255, 255, 255, 0.86);
+  box-shadow: inset 0 1px 0 #ffffff, 0 10px 26px rgba(244, 114, 182, 0.2);
 }
 
 html[data-theme='sakura'] .bg-animated-grid {

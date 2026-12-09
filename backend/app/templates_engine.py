@@ -286,7 +286,8 @@ TEMPLATE_CYBER_TERMINAL = """<!DOCTYPE html>
     .hero {
       display: grid; grid-template-columns: 1fr auto; gap: 24px;
       border: 2px solid #22d3ee; background: #0c1730; padding: 28px; margin-bottom: 24px;
-      box-shadow: 6px 6px 0 #0284c7;
+      box-shadow: 0 0 22px rgba(34,211,238,0.18), 6px 6px 0 #0284c7;
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
     }
     @media (max-width: 700px) { .hero { grid-template-columns: 1fr; } }
     .avatar { width: 132px; height: 132px; object-fit: cover; border: 2px solid #22d3ee; background: #1e293b; }
@@ -724,7 +725,12 @@ TEMPLATE_BANANA_POP = """<!DOCTYPE html>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; background: #fef9c3; color: #291d0a; font-family: 'Vazirmatn', sans-serif; line-height: 1.75; }
+    body {
+      margin: 0; color: #291d0a; font-family: 'Vazirmatn', sans-serif; line-height: 1.75;
+      background-color: #fef9c3;
+      background-image: radial-gradient(rgba(234, 179, 8, 0.35) 2px, transparent 2px);
+      background-size: 24px 24px;
+    }
     a { color: inherit; text-decoration: none; }
     .wrap { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
     .hero {
@@ -784,7 +790,13 @@ TEMPLATE_ROYAL_CRIMSON = """<!DOCTYPE html>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; border-radius: 0 !important; }
-    body { margin: 0; background: #18181b; color: #f5f5f4; font-family: 'Vazirmatn', sans-serif; line-height: 1.75; }
+    body {
+      margin: 0; color: #f5f5f4; font-family: 'Vazirmatn', sans-serif; line-height: 1.75;
+      background-color: #18181b;
+      background-image: repeating-linear-gradient(45deg, rgba(212,175,55,0.05) 0, rgba(212,175,55,0.05) 1px, transparent 1px, transparent 26px),
+                        repeating-linear-gradient(-45deg, rgba(153,27,27,0.09) 0, rgba(153,27,27,0.09) 1px, transparent 1px, transparent 26px);
+      background-size: 36px 36px;
+    }
     a { color: inherit; text-decoration: none; }
     .wrap { max-width: 1020px; margin: 0 auto; padding: 32px 20px 64px; }
     .gold-rule { height: 4px; background: linear-gradient(90deg, #991b1b, #d4af37, #991b1b); margin-bottom: 22px; }
