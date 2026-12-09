@@ -55,6 +55,7 @@ class CustomSection(BaseModel):
 
 
 class PortfolioUpdate(BaseModel):
+    portfolio_name: str = ""
     full_name: str = ""
     title: str = ""
     bio: str = ""
@@ -75,8 +76,11 @@ class PortfolioUpdate(BaseModel):
 
 
 class PortfolioResponse(BaseModel):
+    id: str
     user_id: str
     username: str
+    portfolio_name: str
+    is_primary: bool
     full_name: str
     title: str
     bio: str
@@ -108,9 +112,24 @@ class PortfolioResponse(BaseModel):
     updated_at: str
 
 
+class PortfolioCreateRequest(BaseModel):
+    portfolio_name: str = ""
+    template_id: TemplateId = "brutalist-grid"
+
+
+class PanelOverviewResponse(BaseModel):
+    user: UserResponse
+    total_count: int
+    public_count: int
+    total_views: int
+    portfolios: List[PortfolioResponse]
+
+
 class PublicPortfolioCard(BaseModel):
+    portfolio_id: str
     user_id: str
     username: str
+    portfolio_name: str = ""
     full_name: str
     title: str
     bio: str

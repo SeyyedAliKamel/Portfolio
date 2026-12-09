@@ -1062,17 +1062,21 @@ def render_portfolio_html(portfolio: Dict[str, Any], raw_override_html: str = ""
         source_html = TEMPLATE_MAP.get(template_id, TEMPLATE_BRUTALIST_GRID)
 
     user_id = portfolio["user_id"]
+    portfolio_id = portfolio.get("id")
     username = portfolio.get("username", f"user_{user_id}")
     has_avatar = bool(portfolio.get("avatar_filename"))
     has_resume = bool(portfolio.get("resume_filename"))
 
-    avatar_url = f"/users/{user_id}/avatar" if has_avatar else ""
+    asset_prefix = (
+        f"/users/{user_id}/portfolios/{portfolio_id}" if portfolio_id else f"/users/{user_id}"
+    )
+    avatar_url = f"{asset_prefix}/avatar" if has_avatar else ""
     avatar_html = (
         f'<img class="avatar" src="{avatar_url}" alt="{html.escape(portfolio.get("full_name") or username)}" />'
         if has_avatar
         else ""
     )
-    resume_url = f"/users/{user_id}/resume" if has_resume else ""
+    resume_url = f"{asset_prefix}/resume" if has_resume else ""
     resume_button_html = (
         f'<a class="resume-btn" href="{resume_url}" target="_blank" rel="noopener">PDF Resume / رزومه</a>'
         if has_resume
@@ -1116,7 +1120,7 @@ def render_portfolio_html(portfolio: Dict[str, Any], raw_override_html: str = ""
 
     has_bg_image = bool(portfolio.get("bg_filename"))
     background_url = (
-        f"/users/{user_id}/background?v={html.escape(str(portfolio.get('updated_at') or ''), quote=True)}"
+        f"{asset_prefix}/background?v={html.escape(str(portfolio.get('updated_at') or ''), quote=True)}"
         if has_bg_image
         else ""
     )

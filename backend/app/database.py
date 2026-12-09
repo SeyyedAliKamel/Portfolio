@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Iterator
 
-from .config import DB_PATH, USERS_DATA_DIR, ensure_data_dirs
+from .config import DB_PATH, USERS_DATA_DIR, ensure_data_dirs, get_portfolio_dir, get_user_dir
 
 
 def utc_now_iso() -> str:
@@ -26,11 +26,21 @@ def generate_unique_user_id(conn: sqlite3.Connection) -> str:
             return candidate
 
 
+def generate_unique_portfolio_id(conn: sqlite3.Connection) -> str:
+    """Generate a random 10-character hex portfolio ID not yet present in the database."""
+    while True:
+        candidate = secrets.token_hex(5)
+        exists = conn.execute("SELECT 1 FROM portfolios WHERE id = ?", (candidate,)).fetchone()
+        if not exists:
+            return candidate
+
+
 @contextmanager
 def get_db() -> Iterator[sqlite3.Connection]:
     ensure_data_dirs()
     conn = sqlite3.connect(str(DB_PATH), check_same_thread=False)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA foreign_keys = ON")
     try:
         yield conn
         conn.commit()
@@ -53,7 +63,10 @@ def init_db() -> None:
             );
 
             CREATE TABLE IF NOT EXISTS portfolios (
-                user_id TEXT PRIMARY KEY,
+                id TEXT PRIMARY KEY,
+                user_id TEXT NOT NULL,
+                portfolio_name TEXT NOT NULL DEFAULT '',
+                is_primary INTEGER NOT NULL DEFAULT 0,
                 full_name TEXT NOT NULL DEFAULT '',
                 title TEXT NOT NULL DEFAULT '',
                 bio TEXT NOT NULL DEFAULT '',
@@ -82,30 +95,14 @@ def init_db() -> None:
             );
 
             CREATE TABLE IF NOT EXISTS portfolio_monthly_views (
-                user_id TEXT NOT NULL,
+                portfolio_id TEXT NOT NULL,
                 year_month TEXT NOT NULL,
                 views INTEGER NOT NULL DEFAULT 0,
-                PRIMARY KEY (user_id, year_month),
-                FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+                PRIMARY KEY (portfolio_id, year_month),
+                FOREIGN KEY (portfolio_id) REFERENCES portfolios (id) ON DELETE CASCADE
             );
             """
         )
-
-        # Safe additive migrations for existing SQLite databases
-        cols = {
-            row["name"]
-            for row in conn.execute("PRAGMA table_info(portfolios)").fetchall()
-        }
-        migrations = {
-            "bg_mode": "ALTER TABLE portfolios ADD COLUMN bg_mode TEXT NOT NULL DEFAULT 'theme'",
-            "bg_preset": "ALTER TABLE portfolios ADD COLUMN bg_preset TEXT NOT NULL DEFAULT 'geometric-horizon'",
-            "bg_animation": "ALTER TABLE portfolios ADD COLUMN bg_animation TEXT NOT NULL DEFAULT 'stars'",
-            "bg_color": "ALTER TABLE portfolios ADD COLUMN bg_color TEXT NOT NULL DEFAULT ''",
-            "bg_filename": "ALTER TABLE portfolios ADD COLUMN bg_filename TEXT NOT NULL DEFAULT ''",
-        }
-        for col, stmt in migrations.items():
-            if col not in cols:
-                conn.execute(stmt)
 
         # Migrate legacy sequential integer user IDs (1, 2, 3...) to random hex IDs
         user_cols = {
@@ -114,6 +111,31 @@ def init_db() -> None:
         }
         if user_cols.get("id") == "INTEGER":
             _migrate_integer_ids_to_random(conn)
+
+        # Safe additive migrations for existing single-portfolio SQLite databases
+        cols = {
+            row["name"]
+            for row in conn.execute("PRAGMA table_info(portfolios)").fetchall()
+        }
+        if "id" not in cols:
+            _migrate_to_multi_portfolio(conn)
+            cols = {
+                row["name"]
+                for row in conn.execute("PRAGMA table_info(portfolios)").fetchall()
+            }
+
+        migrations = {
+            "bg_mode": "ALTER TABLE portfolios ADD COLUMN bg_mode TEXT NOT NULL DEFAULT 'theme'",
+            "bg_preset": "ALTER TABLE portfolios ADD COLUMN bg_preset TEXT NOT NULL DEFAULT 'geometric-horizon'",
+            "bg_animation": "ALTER TABLE portfolios ADD COLUMN bg_animation TEXT NOT NULL DEFAULT 'stars'",
+            "bg_color": "ALTER TABLE portfolios ADD COLUMN bg_color TEXT NOT NULL DEFAULT ''",
+            "bg_filename": "ALTER TABLE portfolios ADD COLUMN bg_filename TEXT NOT NULL DEFAULT ''",
+            "portfolio_name": "ALTER TABLE portfolios ADD COLUMN portfolio_name TEXT NOT NULL DEFAULT ''",
+            "is_primary": "ALTER TABLE portfolios ADD COLUMN is_primary INTEGER NOT NULL DEFAULT 0",
+        }
+        for col, stmt in migrations.items():
+            if col not in cols:
+                conn.execute(stmt)
 
         _seed_demo_data(conn)
 
@@ -125,11 +147,147 @@ def init_db() -> None:
         if existing_monthly == 0:
             conn.execute(
                 """
-                INSERT OR IGNORE INTO portfolio_monthly_views (user_id, year_month, views)
-                SELECT user_id, ?, views FROM portfolios WHERE views > 0
+                INSERT OR IGNORE INTO portfolio_monthly_views (portfolio_id, year_month, views)
+                SELECT id, ?, views FROM portfolios WHERE views > 0
                 """,
                 (ym,),
             )
+
+
+def _migrate_to_multi_portfolio(conn: sqlite3.Connection) -> None:
+    """Upgrade legacy single-portfolio-per-user schema to multi-portfolio schema with portfolio IDs."""
+    old_portfolios = conn.execute("SELECT * FROM portfolios").fetchall()
+    mv_cols = {
+        row["name"]
+        for row in conn.execute("PRAGMA table_info(portfolio_monthly_views)").fetchall()
+    }
+    old_monthly = conn.execute("SELECT * FROM portfolio_monthly_views").fetchall() if mv_cols else []
+
+    conn.executescript(
+        """
+        CREATE TABLE portfolios_multi (
+            id TEXT PRIMARY KEY,
+            user_id TEXT NOT NULL,
+            portfolio_name TEXT NOT NULL DEFAULT '',
+            is_primary INTEGER NOT NULL DEFAULT 0,
+            full_name TEXT NOT NULL DEFAULT '',
+            title TEXT NOT NULL DEFAULT '',
+            bio TEXT NOT NULL DEFAULT '',
+            phone TEXT NOT NULL DEFAULT '',
+            email TEXT NOT NULL DEFAULT '',
+            location TEXT NOT NULL DEFAULT '',
+            links_json TEXT NOT NULL DEFAULT '[]',
+            sections_json TEXT NOT NULL DEFAULT '[]',
+            is_public INTEGER NOT NULL DEFAULT 1,
+            open_to_job INTEGER NOT NULL DEFAULT 0,
+            html_mode TEXT NOT NULL DEFAULT 'template',
+            template_id TEXT NOT NULL DEFAULT 'brutalist-grid',
+            custom_html TEXT NOT NULL DEFAULT '',
+            uploaded_html_filename TEXT NOT NULL DEFAULT '',
+            avatar_filename TEXT NOT NULL DEFAULT '',
+            resume_filename TEXT NOT NULL DEFAULT '',
+            bg_mode TEXT NOT NULL DEFAULT 'theme',
+            bg_preset TEXT NOT NULL DEFAULT 'geometric-horizon',
+            bg_animation TEXT NOT NULL DEFAULT 'stars',
+            bg_color TEXT NOT NULL DEFAULT '',
+            bg_filename TEXT NOT NULL DEFAULT '',
+            views INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+        );
+        CREATE TABLE portfolio_monthly_views_multi (
+            portfolio_id TEXT NOT NULL,
+            year_month TEXT NOT NULL,
+            views INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY (portfolio_id, year_month),
+            FOREIGN KEY (portfolio_id) REFERENCES portfolios_multi (id) ON DELETE CASCADE
+        );
+        """
+    )
+
+    user_to_pid = {}
+    used = set()
+    p_cols = {r["name"] for r in conn.execute("PRAGMA table_info(portfolios)").fetchall()}
+    for p in old_portfolios:
+        while True:
+            pid = secrets.token_hex(5)
+            if pid not in used:
+                used.add(pid)
+                break
+        uid = str(p["user_id"])
+        user_to_pid[uid] = pid
+        pname = p["full_name"] or "پورتفولیو اصلی"
+        conn.execute(
+            """
+            INSERT INTO portfolios_multi (
+                id, user_id, portfolio_name, is_primary,
+                full_name, title, bio, phone, email, location,
+                links_json, sections_json, is_public, open_to_job,
+                html_mode, template_id, custom_html,
+                uploaded_html_filename, avatar_filename, resume_filename,
+                bg_mode, bg_preset, bg_animation, bg_color, bg_filename,
+                views, created_at, updated_at
+            ) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                pid,
+                uid,
+                pname,
+                p["full_name"],
+                p["title"],
+                p["bio"],
+                p["phone"],
+                p["email"],
+                p["location"],
+                p["links_json"],
+                p["sections_json"],
+                p["is_public"],
+                p["open_to_job"],
+                p["html_mode"],
+                p["template_id"],
+                p["custom_html"],
+                p["uploaded_html_filename"],
+                p["avatar_filename"],
+                p["resume_filename"],
+                p["bg_mode"] if "bg_mode" in p_cols else "theme",
+                p["bg_preset"] if "bg_preset" in p_cols else "geometric-horizon",
+                p["bg_animation"] if "bg_animation" in p_cols else "stars",
+                p["bg_color"] if "bg_color" in p_cols else "",
+                p["bg_filename"] if "bg_filename" in p_cols else "",
+                p["views"],
+                p["created_at"],
+                p["updated_at"],
+            ),
+        )
+
+        # Move legacy flat files under users/{uid}/* into users/{uid}/portfolios/{pid}/*
+        legacy_dir = get_user_dir(uid)
+        dest_dir = get_portfolio_dir(uid, pid)
+        for fname_col in ("avatar_filename", "resume_filename", "uploaded_html_filename", "bg_filename"):
+            if fname_col in p_cols and p[fname_col]:
+                src_file = legacy_dir / p[fname_col]
+                dst_file = dest_dir / p[fname_col]
+                if src_file.exists() and not dst_file.exists():
+                    shutil.copy2(str(src_file), str(dst_file))
+
+    for mv in old_monthly:
+        uid = str(mv["user_id"]) if "user_id" in mv_cols else ""
+        pid = user_to_pid.get(uid)
+        if pid:
+            conn.execute(
+                "INSERT OR IGNORE INTO portfolio_monthly_views_multi (portfolio_id, year_month, views) VALUES (?, ?, ?)",
+                (pid, mv["year_month"], mv["views"]),
+            )
+
+    conn.executescript(
+        """
+        DROP TABLE portfolio_monthly_views;
+        DROP TABLE portfolios;
+        ALTER TABLE portfolios_multi RENAME TO portfolios;
+        ALTER TABLE portfolio_monthly_views_multi RENAME TO portfolio_monthly_views;
+        """
+    )
 
 
 def _migrate_integer_ids_to_random(conn: sqlite3.Connection) -> None:
@@ -394,6 +552,7 @@ def _seed_demo_data(conn: sqlite3.Connection) -> None:
         if exists:
             continue
         user_id = generate_unique_user_id(conn)
+        portfolio_id = generate_unique_portfolio_id(conn)
         conn.execute(
             "INSERT INTO users (id, username, password_hash, session_token, created_at) VALUES (?, ?, ?, NULL, ?)",
             (user_id, item["username"], hash_password(item["password"]), now),
@@ -401,15 +560,18 @@ def _seed_demo_data(conn: sqlite3.Connection) -> None:
         conn.execute(
             """
             INSERT INTO portfolios (
-                user_id, full_name, title, bio, phone, email, location,
+                id, user_id, portfolio_name, is_primary,
+                full_name, title, bio, phone, email, location,
                 links_json, sections_json, is_public, open_to_job,
                 html_mode, template_id, custom_html,
                 uploaded_html_filename, avatar_filename, resume_filename,
                 views, created_at, updated_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'template', ?, '', '', '', '', ?, ?, ?)
+            ) VALUES (?, ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'template', ?, '', '', '', '', ?, ?, ?)
             """,
             (
+                portfolio_id,
                 user_id,
+                item["full_name"],
                 item["full_name"],
                 item["title"],
                 item["bio"],
@@ -427,6 +589,6 @@ def _seed_demo_data(conn: sqlite3.Connection) -> None:
             ),
         )
         conn.execute(
-            "INSERT OR IGNORE INTO portfolio_monthly_views (user_id, year_month, views) VALUES (?, ?, ?)",
-            (user_id, ym, item["views"]),
+            "INSERT OR IGNORE INTO portfolio_monthly_views (portfolio_id, year_month, views) VALUES (?, ?, ?)",
+            (portfolio_id, ym, item["views"]),
         )

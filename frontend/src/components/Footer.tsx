@@ -2,7 +2,7 @@ import { ExternalLink, Terminal } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 
 interface FooterProps {
-  onNavigate: (page: 'home' | 'auth' | 'dashboard') => void
+  onNavigate: (page: 'home' | 'auth' | 'panel' | 'dashboard') => void
 }
 
 export function Footer({ onNavigate }: FooterProps) {
@@ -39,12 +39,12 @@ export function Footer({ onNavigate }: FooterProps) {
             <button
               type="button"
               onClick={() => {
-                onNavigate(user ? 'dashboard' : 'auth')
+                onNavigate(user ? 'panel' : 'auth')
                 window.scrollTo({ top: 0, behavior: 'smooth' })
               }}
               className="brutal-btn px-3 py-1.5 text-xs font-bold"
             >
-              {user ? t('navBuilder') : t('navLogin')}
+              {user ? t('navPanel') : t('navLogin')}
             </button>
             <a
               href="https://github.com/SeyyedAliKamel/Portfolio"

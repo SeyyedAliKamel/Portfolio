@@ -4,6 +4,7 @@ import {
   Compass,
   ExternalLink,
   Languages,
+  LayoutGrid,
   LogIn,
   LogOut,
   Moon,
@@ -15,8 +16,8 @@ import {
 import { useApp } from '../context/AppContext'
 
 interface NavbarProps {
-  page: 'home' | 'auth' | 'dashboard'
-  onNavigate: (page: 'home' | 'auth' | 'dashboard') => void
+  page: 'home' | 'auth' | 'panel' | 'dashboard'
+  onNavigate: (page: 'home' | 'auth' | 'panel' | 'dashboard') => void
 }
 
 export function Navbar({ page, onNavigate }: NavbarProps) {
@@ -51,7 +52,7 @@ export function Navbar({ page, onNavigate }: NavbarProps) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const go = (target: 'home' | 'auth' | 'dashboard') => {
+  const go = (target: 'home' | 'auth' | 'panel' | 'dashboard') => {
     setProfileOpen(false)
     onNavigate(target)
   }
@@ -126,6 +127,20 @@ export function Navbar({ page, onNavigate }: NavbarProps) {
                     <div className="border-b border-[var(--border-subtle)] px-2.5 py-2 font-mono text-[11px] text-[var(--muted)]">
                       @{user.username} · #{user.id}
                     </div>
+
+                    <button
+                      type="button"
+                      data-testid="nav-panel-btn"
+                      onClick={() => go('panel')}
+                      className={`flex w-full items-center gap-2 px-2.5 py-2 text-xs font-bold ${
+                        page === 'panel'
+                          ? 'bg-[var(--invert-bg)] text-[var(--invert-fg)]'
+                          : 'hover:bg-[var(--surface-alt)]'
+                      }`}
+                    >
+                      <LayoutGrid size={14} />
+                      <span>{t('navPanel')}</span>
+                    </button>
 
                     <button
                       type="button"

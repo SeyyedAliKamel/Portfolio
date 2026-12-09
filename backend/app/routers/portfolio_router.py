@@ -1,10 +1,11 @@
 import json
 from pathlib import Path
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from typing import Optional
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
 
 from ..auth import get_current_user
 from ..background_engine import BG_ANIMATIONS, get_presets_catalog
-from ..config import MAX_AVATAR_BYTES, MAX_HTML_BYTES, MAX_RESUME_BYTES, get_user_dir
+from ..config import MAX_AVATAR_BYTES, MAX_HTML_BYTES, MAX_RESUME_BYTES, get_portfolio_dir, get_user_dir
 from ..database import get_db, utc_now_iso
 from ..models import PortfolioResponse, PortfolioUpdate
 from ..templates_engine import TEMPLATES_CATALOG, render_portfolio_html
@@ -14,15 +15,22 @@ router = APIRouter(prefix="/api/portfolio", tags=["portfolio"])
 ALLOWED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
 
 
-def _row_to_portfolio_response(row) -> PortfolioResponse:
+def row_to_portfolio_response(row) -> PortfolioResponse:
+    """Serialize a joined portfolios + users row into a PortfolioResponse."""
+    portfolio_id = row["id"]
     user_id = row["user_id"]
+    is_primary = bool(row["is_primary"])
     has_avatar = bool(row["avatar_filename"])
     has_resume = bool(row["resume_filename"])
     has_uploaded_html = bool(row["uploaded_html_filename"])
     has_bg_image = bool(row["bg_filename"])
+    asset_prefix = f"/users/{user_id}/portfolios/{portfolio_id}"
     return PortfolioResponse(
+        id=portfolio_id,
         user_id=user_id,
         username=row["username"],
+        portfolio_name=row["portfolio_name"] or "",
+        is_primary=is_primary,
         full_name=row["full_name"],
         title=row["title"],
         bio=row["bio"],
@@ -41,33 +49,60 @@ def _row_to_portfolio_response(row) -> PortfolioResponse:
         bg_animation=row["bg_animation"],
         bg_color=row["bg_color"],
         has_bg_image=has_bg_image,
-        background_url=f"/users/{user_id}/background" if has_bg_image else None,
+        background_url=f"{asset_prefix}/background" if has_bg_image else None,
         has_uploaded_html=has_uploaded_html,
         has_avatar=has_avatar,
         has_resume=has_resume,
         resume_filename=row["resume_filename"],
         views=row["views"],
-        portfolio_url=f"/users/{user_id}/portfolio",
-        resume_url=f"/users/{user_id}/resume" if has_resume else None,
-        avatar_url=f"/users/{user_id}/avatar" if has_avatar else None,
+        portfolio_url=f"/users/{user_id}/portfolio" if is_primary else f"{asset_prefix}/portfolio",
+        resume_url=f"{asset_prefix}/resume" if has_resume else None,
+        avatar_url=f"{asset_prefix}/avatar" if has_avatar else None,
         created_at=row["created_at"],
         updated_at=row["updated_at"],
     )
 
 
-def _fetch_portfolio_row(conn, user_id: str):
-    row = conn.execute(
-        """
-        SELECT p.*, u.username
-        FROM portfolios p
-        JOIN users u ON u.id = p.user_id
-        WHERE p.user_id = ?
-        """,
-        (user_id,),
-    ).fetchone()
+def fetch_portfolio_row(conn, user_id: str, portfolio_id: Optional[str] = None):
+    """Fetch an owned portfolio by ID or fall back to the user's primary portfolio."""
+    if portfolio_id:
+        row = conn.execute(
+            """
+            SELECT p.*, u.username
+            FROM portfolios p
+            JOIN users u ON u.id = p.user_id
+            WHERE p.id = ? AND p.user_id = ?
+            """,
+            (portfolio_id, user_id),
+        ).fetchone()
+    else:
+        row = conn.execute(
+            """
+            SELECT p.*, u.username
+            FROM portfolios p
+            JOIN users u ON u.id = p.user_id
+            WHERE p.user_id = ?
+            ORDER BY p.is_primary DESC, p.created_at ASC
+            LIMIT 1
+            """,
+            (user_id,),
+        ).fetchone()
     if not row:
         raise HTTPException(status_code=404, detail="Portfolio not found")
     return row
+
+
+def resolve_portfolio_asset(user_id: str, portfolio_id: str, filename: str) -> Optional[Path]:
+    """Locate an asset file inside the per-portfolio directory, falling back to legacy user dir."""
+    if not filename:
+        return None
+    p_path = get_portfolio_dir(user_id, portfolio_id) / filename
+    if p_path.exists():
+        return p_path
+    legacy_path = get_user_dir(user_id) / filename
+    if legacy_path.exists():
+        return legacy_path
+    return None
 
 
 @router.get("/templates")
@@ -84,23 +119,34 @@ def list_backgrounds():
 
 
 @router.get("/me", response_model=PortfolioResponse)
-def get_my_portfolio(user: dict = Depends(get_current_user)):
+def get_my_portfolio(
+    portfolio_id: Optional[str] = Query(default=None),
+    user: dict = Depends(get_current_user),
+):
     with get_db() as conn:
-        row = _fetch_portfolio_row(conn, user["id"])
-        return _row_to_portfolio_response(row)
+        row = fetch_portfolio_row(conn, user["id"], portfolio_id)
+        return row_to_portfolio_response(row)
 
 
 @router.put("/me", response_model=PortfolioResponse)
-def update_my_portfolio(payload: PortfolioUpdate, user: dict = Depends(get_current_user)):
+def update_my_portfolio(
+    payload: PortfolioUpdate,
+    portfolio_id: Optional[str] = Query(default=None),
+    user: dict = Depends(get_current_user),
+):
     now = utc_now_iso()
     links_json = json.dumps([item.model_dump() for item in payload.links], ensure_ascii=False)
     sections_json = json.dumps([item.model_dump() for item in payload.sections], ensure_ascii=False)
 
     with get_db() as conn:
+        target = fetch_portfolio_row(conn, user["id"], portfolio_id)
+        pid = target["id"]
+        next_name = (payload.portfolio_name or "").strip() or target["portfolio_name"] or payload.full_name or user["username"]
         conn.execute(
             """
             UPDATE portfolios
-            SET full_name = ?,
+            SET portfolio_name = ?,
+                full_name = ?,
                 title = ?,
                 bio = ?,
                 phone = ?,
@@ -118,9 +164,10 @@ def update_my_portfolio(payload: PortfolioUpdate, user: dict = Depends(get_curre
                 bg_animation = ?,
                 bg_color = ?,
                 updated_at = ?
-            WHERE user_id = ?
+            WHERE id = ? AND user_id = ?
             """,
             (
+                next_name,
                 payload.full_name,
                 payload.title,
                 payload.bio,
@@ -139,24 +186,31 @@ def update_my_portfolio(payload: PortfolioUpdate, user: dict = Depends(get_curre
                 payload.bg_animation,
                 payload.bg_color,
                 now,
+                pid,
                 user["id"],
             ),
         )
-        row = _fetch_portfolio_row(conn, user["id"])
-        return _row_to_portfolio_response(row)
+        row = fetch_portfolio_row(conn, user["id"], pid)
+        return row_to_portfolio_response(row)
 
 
 @router.post("/preview")
-def preview_portfolio(payload: PortfolioUpdate, user: dict = Depends(get_current_user)):
+def preview_portfolio(
+    payload: PortfolioUpdate,
+    portfolio_id: Optional[str] = Query(default=None),
+    user: dict = Depends(get_current_user),
+):
     with get_db() as conn:
-        row = _fetch_portfolio_row(conn, user["id"])
+        row = fetch_portfolio_row(conn, user["id"], portfolio_id)
+        pid = row["id"]
         uploaded_html = ""
         if row["uploaded_html_filename"]:
-            uploaded_path = get_user_dir(user["id"]) / row["uploaded_html_filename"]
-            if uploaded_path.exists():
+            uploaded_path = resolve_portfolio_asset(user["id"], pid, row["uploaded_html_filename"])
+            if uploaded_path:
                 uploaded_html = uploaded_path.read_text(encoding="utf-8", errors="replace")
 
         data = {
+            "id": pid,
             "user_id": user["id"],
             "username": row["username"],
             "full_name": payload.full_name,
@@ -184,7 +238,11 @@ def preview_portfolio(payload: PortfolioUpdate, user: dict = Depends(get_current
 
 
 @router.post("/upload-resume", response_model=PortfolioResponse)
-async def upload_resume(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
+async def upload_resume(
+    file: UploadFile = File(...),
+    portfolio_id: Optional[str] = Query(default=None),
+    user: dict = Depends(get_current_user),
+):
     filename = file.filename or "resume.pdf"
     if not filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are allowed for resume")
@@ -195,36 +253,45 @@ async def upload_resume(file: UploadFile = File(...), user: dict = Depends(get_c
     if len(content) == 0:
         raise HTTPException(status_code=400, detail="Uploaded file is empty")
 
-    user_dir = get_user_dir(user["id"])
-    dest = user_dir / "resume.pdf"
-    dest.write_bytes(content)
-
     with get_db() as conn:
+        target = fetch_portfolio_row(conn, user["id"], portfolio_id)
+        pid = target["id"]
+        p_dir = get_portfolio_dir(user["id"], pid)
+        (p_dir / "resume.pdf").write_bytes(content)
+
         conn.execute(
-            "UPDATE portfolios SET resume_filename = ?, updated_at = ? WHERE user_id = ?",
-            ("resume.pdf", utc_now_iso(), user["id"]),
+            "UPDATE portfolios SET resume_filename = ?, updated_at = ? WHERE id = ? AND user_id = ?",
+            ("resume.pdf", utc_now_iso(), pid, user["id"]),
         )
-        row = _fetch_portfolio_row(conn, user["id"])
-        return _row_to_portfolio_response(row)
+        row = fetch_portfolio_row(conn, user["id"], pid)
+        return row_to_portfolio_response(row)
 
 
 @router.delete("/resume", response_model=PortfolioResponse)
-def delete_resume(user: dict = Depends(get_current_user)):
-    user_dir = get_user_dir(user["id"])
-    dest = user_dir / "resume.pdf"
-    if dest.exists():
-        dest.unlink()
+def delete_resume(
+    portfolio_id: Optional[str] = Query(default=None),
+    user: dict = Depends(get_current_user),
+):
     with get_db() as conn:
+        target = fetch_portfolio_row(conn, user["id"], portfolio_id)
+        pid = target["id"]
+        dest = get_portfolio_dir(user["id"], pid) / "resume.pdf"
+        if dest.exists():
+            dest.unlink()
         conn.execute(
-            "UPDATE portfolios SET resume_filename = '', updated_at = ? WHERE user_id = ?",
-            (utc_now_iso(), user["id"]),
+            "UPDATE portfolios SET resume_filename = '', updated_at = ? WHERE id = ? AND user_id = ?",
+            (utc_now_iso(), pid, user["id"]),
         )
-        row = _fetch_portfolio_row(conn, user["id"])
-        return _row_to_portfolio_response(row)
+        row = fetch_portfolio_row(conn, user["id"], pid)
+        return row_to_portfolio_response(row)
 
 
 @router.post("/upload-avatar", response_model=PortfolioResponse)
-async def upload_avatar(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
+async def upload_avatar(
+    file: UploadFile = File(...),
+    portfolio_id: Optional[str] = Query(default=None),
+    user: dict = Depends(get_current_user),
+):
     ext = Path(file.filename or "").suffix.lower()
     if ext not in ALLOWED_IMAGE_EXTS:
         raise HTTPException(status_code=400, detail="Allowed image formats: PNG, JPG, JPEG, WEBP, GIF")
@@ -235,26 +302,32 @@ async def upload_avatar(file: UploadFile = File(...), user: dict = Depends(get_c
     if len(content) == 0:
         raise HTTPException(status_code=400, detail="Uploaded image is empty")
 
-    user_dir = get_user_dir(user["id"])
-    for old_ext in ALLOWED_IMAGE_EXTS:
-        old_file = user_dir / f"avatar{old_ext}"
-        if old_file.exists():
-            old_file.unlink()
-
-    saved_name = f"avatar{ext}"
-    (user_dir / saved_name).write_bytes(content)
-
     with get_db() as conn:
+        target = fetch_portfolio_row(conn, user["id"], portfolio_id)
+        pid = target["id"]
+        p_dir = get_portfolio_dir(user["id"], pid)
+        for old_ext in ALLOWED_IMAGE_EXTS:
+            old_file = p_dir / f"avatar{old_ext}"
+            if old_file.exists():
+                old_file.unlink()
+
+        saved_name = f"avatar{ext}"
+        (p_dir / saved_name).write_bytes(content)
+
         conn.execute(
-            "UPDATE portfolios SET avatar_filename = ?, updated_at = ? WHERE user_id = ?",
-            (saved_name, utc_now_iso(), user["id"]),
+            "UPDATE portfolios SET avatar_filename = ?, updated_at = ? WHERE id = ? AND user_id = ?",
+            (saved_name, utc_now_iso(), pid, user["id"]),
         )
-        row = _fetch_portfolio_row(conn, user["id"])
-        return _row_to_portfolio_response(row)
+        row = fetch_portfolio_row(conn, user["id"], pid)
+        return row_to_portfolio_response(row)
 
 
 @router.post("/upload-html")
-async def upload_html(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
+async def upload_html(
+    file: UploadFile = File(...),
+    portfolio_id: Optional[str] = Query(default=None),
+    user: dict = Depends(get_current_user),
+):
     ext = Path(file.filename or "").suffix.lower()
     if ext not in {".html", ".htm"}:
         raise HTTPException(status_code=400, detail="Only .html or .htm files are allowed")
@@ -265,31 +338,38 @@ async def upload_html(file: UploadFile = File(...), user: dict = Depends(get_cur
     if len(content) == 0:
         raise HTTPException(status_code=400, detail="Uploaded HTML file is empty")
 
-    user_dir = get_user_dir(user["id"])
     saved_name = "custom.html"
-    (user_dir / saved_name).write_bytes(content)
     decoded_html = content.decode("utf-8", errors="replace")
 
     with get_db() as conn:
+        target = fetch_portfolio_row(conn, user["id"], portfolio_id)
+        pid = target["id"]
+        p_dir = get_portfolio_dir(user["id"], pid)
+        (p_dir / saved_name).write_bytes(content)
+
         conn.execute(
             """
             UPDATE portfolios
             SET uploaded_html_filename = ?,
                 html_mode = 'upload',
                 updated_at = ?
-            WHERE user_id = ?
+            WHERE id = ? AND user_id = ?
             """,
-            (saved_name, utc_now_iso(), user["id"]),
+            (saved_name, utc_now_iso(), pid, user["id"]),
         )
-        row = _fetch_portfolio_row(conn, user["id"])
+        row = fetch_portfolio_row(conn, user["id"], pid)
         return {
-            "portfolio": _row_to_portfolio_response(row),
+            "portfolio": row_to_portfolio_response(row),
             "uploaded_html": decoded_html,
         }
 
 
 @router.post("/upload-background", response_model=PortfolioResponse)
-async def upload_background(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
+async def upload_background(
+    file: UploadFile = File(...),
+    portfolio_id: Optional[str] = Query(default=None),
+    user: dict = Depends(get_current_user),
+):
     ext = Path(file.filename or "").suffix.lower()
     if ext not in ALLOWED_IMAGE_EXTS:
         raise HTTPException(status_code=400, detail="Allowed image formats: PNG, JPG, JPEG, WEBP, GIF")
@@ -300,47 +380,54 @@ async def upload_background(file: UploadFile = File(...), user: dict = Depends(g
     if len(content) == 0:
         raise HTTPException(status_code=400, detail="Uploaded image is empty")
 
-    user_dir = get_user_dir(user["id"])
-    for old_ext in ALLOWED_IMAGE_EXTS:
-        old_file = user_dir / f"background{old_ext}"
-        if old_file.exists():
-            old_file.unlink()
-
-    saved_name = f"background{ext}"
-    (user_dir / saved_name).write_bytes(content)
-
     with get_db() as conn:
+        target = fetch_portfolio_row(conn, user["id"], portfolio_id)
+        pid = target["id"]
+        p_dir = get_portfolio_dir(user["id"], pid)
+        for old_ext in ALLOWED_IMAGE_EXTS:
+            old_file = p_dir / f"background{old_ext}"
+            if old_file.exists():
+                old_file.unlink()
+
+        saved_name = f"background{ext}"
+        (p_dir / saved_name).write_bytes(content)
+
         conn.execute(
             """
             UPDATE portfolios
             SET bg_filename = ?,
                 bg_mode = 'upload',
                 updated_at = ?
-            WHERE user_id = ?
+            WHERE id = ? AND user_id = ?
             """,
-            (saved_name, utc_now_iso(), user["id"]),
+            (saved_name, utc_now_iso(), pid, user["id"]),
         )
-        row = _fetch_portfolio_row(conn, user["id"])
-        return _row_to_portfolio_response(row)
+        row = fetch_portfolio_row(conn, user["id"], pid)
+        return row_to_portfolio_response(row)
 
 
 @router.delete("/background", response_model=PortfolioResponse)
-def delete_background(user: dict = Depends(get_current_user)):
-    user_dir = get_user_dir(user["id"])
-    for old_ext in ALLOWED_IMAGE_EXTS:
-        old_file = user_dir / f"background{old_ext}"
-        if old_file.exists():
-            old_file.unlink()
+def delete_background(
+    portfolio_id: Optional[str] = Query(default=None),
+    user: dict = Depends(get_current_user),
+):
     with get_db() as conn:
+        target = fetch_portfolio_row(conn, user["id"], portfolio_id)
+        pid = target["id"]
+        p_dir = get_portfolio_dir(user["id"], pid)
+        for old_ext in ALLOWED_IMAGE_EXTS:
+            old_file = p_dir / f"background{old_ext}"
+            if old_file.exists():
+                old_file.unlink()
         conn.execute(
             """
             UPDATE portfolios
             SET bg_filename = '',
                 bg_mode = CASE WHEN bg_mode = 'upload' THEN 'theme' ELSE bg_mode END,
                 updated_at = ?
-            WHERE user_id = ?
+            WHERE id = ? AND user_id = ?
             """,
-            (utc_now_iso(), user["id"]),
+            (utc_now_iso(), pid, user["id"]),
         )
-        row = _fetch_portfolio_row(conn, user["id"])
-        return _row_to_portfolio_response(row)
+        row = fetch_portfolio_row(conn, user["id"], pid)
+        return row_to_portfolio_response(row)

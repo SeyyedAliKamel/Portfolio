@@ -10,7 +10,9 @@ DB_PATH = DATA_DIR / "portfolio.db"
 MAX_RESUME_BYTES = 5 * 1024 * 1024  # 5 MB
 MAX_AVATAR_BYTES = 5 * 1024 * 1024  # 5 MB
 MAX_HTML_BYTES = 2 * 1024 * 1024    # 2 MB
-SAFE_USER_ID_RE = re.compile(r"^[A-Za-z0-9_-]{4,64}$")
+MAX_BACKUP_BYTES = 25 * 1024 * 1024  # 25 MB
+SAFE_ID_RE = re.compile(r"^[A-Za-z0-9_-]{4,64}$")
+SAFE_USER_ID_RE = SAFE_ID_RE
 
 
 def ensure_data_dirs() -> None:
@@ -22,9 +24,20 @@ def ensure_data_dirs() -> None:
 def get_user_dir(user_id: str) -> Path:
     """Return and create the storage directory for a specific user."""
     uid = str(user_id)
-    if not SAFE_USER_ID_RE.match(uid):
+    if not SAFE_ID_RE.match(uid):
         raise ValueError("Invalid user ID")
     ensure_data_dirs()
     user_dir = USERS_DATA_DIR / uid
     user_dir.mkdir(parents=True, exist_ok=True)
     return user_dir
+
+
+def get_portfolio_dir(user_id: str, portfolio_id: str) -> Path:
+    """Return and create the storage directory for a specific portfolio belonging to a user."""
+    pid = str(portfolio_id)
+    if not SAFE_ID_RE.match(pid):
+        raise ValueError("Invalid portfolio ID")
+    user_dir = get_user_dir(user_id)
+    p_dir = user_dir / "portfolios" / pid
+    p_dir.mkdir(parents=True, exist_ok=True)
+    return p_dir

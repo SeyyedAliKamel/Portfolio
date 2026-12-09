@@ -3,8 +3,10 @@ import type {
   BgPresetMeta,
   DiscoverResponse,
   HtmlTemplateMeta,
+  PanelOverviewResponse,
   Portfolio,
   PortfolioUpdatePayload,
+  TemplateId,
   User,
 } from '../types'
 
@@ -24,6 +26,12 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
     throw new Error(detail)
   }
   return res.json() as Promise<T>
+}
+
+function withPortfolioId(url: string, portfolioId?: string): string {
+  if (!portfolioId) return url
+  const sep = url.includes('?') ? '&' : '?'
+  return `${url}${sep}portfolio_id=${encodeURIComponent(portfolioId)}`
 }
 
 export const api = {
@@ -50,49 +58,104 @@ export const api = {
     return request<DiscoverResponse>(`/api/discover${qs ? `?${qs}` : ''}`)
   },
 
+  // User Panel (Multi-Portfolio & Backup/Restore)
+  getPanelPortfolios: () => request<PanelOverviewResponse>('/api/panel/portfolios'),
+  createPanelPortfolio: (portfolioName: string, templateId: TemplateId = 'brutalist-grid') =>
+    request<Portfolio>('/api/panel/portfolios', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ portfolio_name: portfolioName, template_id: templateId }),
+    }),
+  duplicatePanelPortfolio: (portfolioId: string) =>
+    request<Portfolio>(`/api/panel/portfolios/${encodeURIComponent(portfolioId)}/duplicate`, {
+      method: 'POST',
+    }),
+  setPrimaryPortfolio: (portfolioId: string) =>
+    request<Portfolio>(`/api/panel/portfolios/${encodeURIComponent(portfolioId)}/set-primary`, {
+      method: 'POST',
+    }),
+  deletePanelPortfolio: (portfolioId: string) =>
+    request<{ ok: boolean; deleted_id: string }>(
+      `/api/panel/portfolios/${encodeURIComponent(portfolioId)}`,
+      { method: 'DELETE' },
+    ),
+  exportPortfolioHtml: (portfolioId: string) =>
+    request<{ html: string; filename: string; title: string }>(
+      `/api/panel/portfolios/${encodeURIComponent(portfolioId)}/export-html`,
+    ),
+  restoreBackup: (file: File) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    return request<{ restored: Portfolio[]; count: number }>('/api/panel/restore', {
+      method: 'POST',
+      body: fd,
+    })
+  },
+  getPortfolioBackupUrl: (portfolioId: string) =>
+    `/api/panel/portfolios/${encodeURIComponent(portfolioId)}/backup`,
+  getAllBackupsUrl: () => '/api/panel/backup-all',
+
+  // Editor & Portfolio CRUD
   getTemplates: () => request<{ templates: HtmlTemplateMeta[] }>('/api/portfolio/templates'),
   getBackgrounds: () =>
     request<{ presets: BgPresetMeta[]; animations: BgAnimationMeta[] }>('/api/portfolio/backgrounds'),
-  getMyPortfolio: () => request<Portfolio>('/api/portfolio/me'),
-  updateMyPortfolio: (payload: PortfolioUpdatePayload) =>
-    request<Portfolio>('/api/portfolio/me', {
+  getMyPortfolio: (portfolioId?: string) =>
+    request<Portfolio>(withPortfolioId('/api/portfolio/me', portfolioId)),
+  updateMyPortfolio: (payload: PortfolioUpdatePayload, portfolioId?: string) =>
+    request<Portfolio>(withPortfolioId('/api/portfolio/me', portfolioId), {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     }),
-  previewPortfolio: (payload: PortfolioUpdatePayload) =>
-    request<{ html: string }>('/api/portfolio/preview', {
+  previewPortfolio: (payload: PortfolioUpdatePayload, portfolioId?: string) =>
+    request<{ html: string }>(withPortfolioId('/api/portfolio/preview', portfolioId), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     }),
 
-  uploadResume: (file: File) => {
+  uploadResume: (file: File, portfolioId?: string) => {
     const fd = new FormData()
     fd.append('file', file)
-    return request<Portfolio>('/api/portfolio/upload-resume', { method: 'POST', body: fd })
+    return request<Portfolio>(withPortfolioId('/api/portfolio/upload-resume', portfolioId), {
+      method: 'POST',
+      body: fd,
+    })
   },
-  deleteResume: () => request<Portfolio>('/api/portfolio/resume', { method: 'DELETE' }),
+  deleteResume: (portfolioId?: string) =>
+    request<Portfolio>(withPortfolioId('/api/portfolio/resume', portfolioId), { method: 'DELETE' }),
 
-  uploadAvatar: (file: File) => {
+  uploadAvatar: (file: File, portfolioId?: string) => {
     const fd = new FormData()
     fd.append('file', file)
-    return request<Portfolio>('/api/portfolio/upload-avatar', { method: 'POST', body: fd })
-  },
-
-  uploadHtml: (file: File) => {
-    const fd = new FormData()
-    fd.append('file', file)
-    return request<{ portfolio: Portfolio; uploaded_html: string }>('/api/portfolio/upload-html', {
+    return request<Portfolio>(withPortfolioId('/api/portfolio/upload-avatar', portfolioId), {
       method: 'POST',
       body: fd,
     })
   },
 
-  uploadBackground: (file: File) => {
+  uploadHtml: (file: File, portfolioId?: string) => {
     const fd = new FormData()
     fd.append('file', file)
-    return request<Portfolio>('/api/portfolio/upload-background', { method: 'POST', body: fd })
+    return request<{ portfolio: Portfolio; uploaded_html: string }>(
+      withPortfolioId('/api/portfolio/upload-html', portfolioId),
+      {
+        method: 'POST',
+        body: fd,
+      },
+    )
   },
-  deleteBackground: () => request<Portfolio>('/api/portfolio/background', { method: 'DELETE' }),
+
+  uploadBackground: (file: File, portfolioId?: string) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    return request<Portfolio>(withPortfolioId('/api/portfolio/upload-background', portfolioId), {
+      method: 'POST',
+      body: fd,
+    })
+  },
+  deleteBackground: (portfolioId?: string) =>
+    request<Portfolio>(withPortfolioId('/api/portfolio/background', portfolioId), {
+      method: 'DELETE',
+    }),
 }

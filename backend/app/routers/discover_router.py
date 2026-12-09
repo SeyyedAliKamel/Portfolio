@@ -13,11 +13,16 @@ TAG_RE = re.compile(r"<[^>]+>")
 
 def _row_to_card(row) -> PublicPortfolioCard:
     user_id = row["user_id"]
+    portfolio_id = row["id"]
+    is_primary = bool(row["is_primary"])
     has_avatar = bool(row["avatar_filename"])
     has_resume = bool(row["resume_filename"])
+    asset_prefix = f"/users/{user_id}/portfolios/{portfolio_id}"
     return PublicPortfolioCard(
+        portfolio_id=portfolio_id,
         user_id=user_id,
         username=row["username"],
+        portfolio_name=row["portfolio_name"] or "",
         full_name=row["full_name"] or row["username"],
         title=row["title"],
         bio=row["bio"],
@@ -28,9 +33,9 @@ def _row_to_card(row) -> PublicPortfolioCard:
         monthly_views=row["monthly_views"] or 0,
         has_avatar=has_avatar,
         has_resume=has_resume,
-        avatar_url=f"/users/{user_id}/avatar" if has_avatar else None,
-        portfolio_url=f"/users/{user_id}/portfolio",
-        resume_url=f"/users/{user_id}/resume" if has_resume else None,
+        avatar_url=f"{asset_prefix}/avatar" if has_avatar else None,
+        portfolio_url=f"/users/{user_id}/portfolio" if is_primary else f"{asset_prefix}/portfolio",
+        resume_url=f"{asset_prefix}/resume" if has_resume else None,
         updated_at=row["updated_at"],
     )
 
@@ -68,7 +73,7 @@ def discover(
             FROM portfolios p
             JOIN users u ON u.id = p.user_id
             LEFT JOIN portfolio_monthly_views m
-              ON m.user_id = p.user_id AND m.year_month = ?
+              ON m.portfolio_id = p.id AND m.year_month = ?
             WHERE p.is_public = 1
             """,
             (ym,),

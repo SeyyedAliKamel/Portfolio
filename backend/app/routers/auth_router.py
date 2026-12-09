@@ -7,7 +7,7 @@ from ..auth import (
     hash_password,
     verify_password,
 )
-from ..database import generate_unique_user_id, get_db, utc_now_iso
+from ..database import generate_unique_portfolio_id, generate_unique_user_id, get_db, utc_now_iso
 from ..models import AuthRequest, UserResponse
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -29,6 +29,7 @@ def register(payload: AuthRequest, response: Response):
             raise HTTPException(status_code=409, detail="Username already exists")
 
         user_id = generate_unique_user_id(conn)
+        portfolio_id = generate_unique_portfolio_id(conn)
         conn.execute(
             "INSERT INTO users (id, username, password_hash, session_token, created_at) VALUES (?, ?, ?, ?, ?)",
             (user_id, username, pw_hash, token, now),
@@ -37,14 +38,15 @@ def register(payload: AuthRequest, response: Response):
         conn.execute(
             """
             INSERT INTO portfolios (
-                user_id, full_name, title, bio, phone, email, location,
+                id, user_id, portfolio_name, is_primary,
+                full_name, title, bio, phone, email, location,
                 links_json, sections_json, is_public, open_to_job,
                 html_mode, template_id, custom_html,
                 uploaded_html_filename, avatar_filename, resume_filename,
                 views, created_at, updated_at
-            ) VALUES (?, ?, '', '', '', '', '', '[]', '[]', 1, 0, 'template', 'brutalist-grid', '', '', '', '', 0, ?, ?)
+            ) VALUES (?, ?, ?, 1, ?, '', '', '', '', '', '[]', '[]', 1, 0, 'template', 'brutalist-grid', '', '', '', '', 0, ?, ?)
             """,
-            (user_id, username, now, now),
+            (portfolio_id, user_id, username, username, now, now),
         )
 
     response.set_cookie(

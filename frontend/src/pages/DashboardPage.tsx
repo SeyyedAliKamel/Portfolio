@@ -7,14 +7,18 @@ import {
   Copy,
   Cpu,
   Disc3,
+  Download,
   Eye,
   ExternalLink,
+  FileDown,
   FileText,
   FileUp,
   Flower2,
   Globe,
   Image as ImageIcon,
+  ImageDown,
   Layers,
+  LayoutGrid,
   LayoutTemplate,
   Lock,
   Maximize2,
@@ -51,12 +55,20 @@ import type {
   PortfolioUpdatePayload,
   TemplateId,
 } from '../types'
+import { downloadPortfolioAs, type ExportFormat } from '../utils/exportPortfolio'
 
 const MAX_RESUME_BYTES = 5 * 1024 * 1024
 
-export function DashboardPage() {
+interface DashboardPageProps {
+  portfolioId?: string
+  onSelectPortfolio?: (portfolioId: string) => void
+  onOpenPanel?: () => void
+}
+
+export function DashboardPage({ portfolioId, onSelectPortfolio, onOpenPanel }: DashboardPageProps) {
   const { t, lang } = useApp()
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null)
+  const [allPortfolios, setAllPortfolios] = useState<Portfolio[]>([])
   const [templates, setTemplates] = useState<HtmlTemplateMeta[]>([])
   const [bgPresets, setBgPresets] = useState<BgPresetMeta[]>([])
   const [bgAnimations, setBgAnimations] = useState<BgAnimationMeta[]>([])
@@ -68,18 +80,29 @@ export function DashboardPage() {
   )
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
+  const [exportingFormat, setExportingFormat] = useState<ExportFormat | null>(null)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [copiedUrl, setCopiedUrl] = useState(false)
 
   useEffect(() => {
-    Promise.all([api.getMyPortfolio(), api.getTemplates(), api.getBackgrounds()])
-      .then(([p, tmpl, bgs]) => {
+    setLoading(true)
+    setMessage('')
+    setError('')
+    Promise.all([
+      api.getMyPortfolio(portfolioId),
+      api.getPanelPortfolios(),
+      api.getTemplates(),
+      api.getBackgrounds(),
+    ])
+      .then(([p, panelRes, tmpl, bgs]) => {
         setPortfolio(p)
+        setAllPortfolios(panelRes.portfolios)
         setTemplates(tmpl.templates)
         setBgPresets(bgs.presets)
         setBgAnimations(bgs.animations)
         const initialForm: PortfolioUpdatePayload = {
+          portfolio_name: p.portfolio_name || p.full_name || p.username,
           full_name: p.full_name,
           title: p.title,
           bio: p.bio,
@@ -99,20 +122,21 @@ export function DashboardPage() {
           bg_color: p.bg_color || '',
         }
         setForm(initialForm)
-        return api.previewPortfolio(initialForm)
+        return api.previewPortfolio(initialForm, p.id)
       })
       .then((res) => setPreviewHtml(res.html))
       .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load dashboard'))
       .finally(() => setLoading(false))
-  }, [])
+  }, [portfolioId])
 
   // Auto-update preview whenever form text, sections, links, html_mode, template_id, or background changes
   useEffect(() => {
-    if (!form) return
+    if (!form || !portfolio) return
     setPreviewSyncing(true)
+    const activeId = portfolio.id
     const timer = window.setTimeout(() => {
       api
-        .previewPortfolio(form)
+        .previewPortfolio(form, activeId)
         .then((res) => setPreviewHtml(res.html))
         .catch(() => {
           // ignore transient preview error
@@ -120,7 +144,7 @@ export function DashboardPage() {
         .finally(() => setPreviewSyncing(false))
     }, 260)
     return () => window.clearTimeout(timer)
-  }, [form])
+  }, [form, portfolio])
 
   if (loading || !portfolio || !form) {
     return (
@@ -130,9 +154,11 @@ export function DashboardPage() {
     )
   }
 
+  const activePortfolioId = portfolio.id
+
   const refreshPreview = async (draft: PortfolioUpdatePayload = form) => {
     try {
-      const res = await api.previewPortfolio(draft)
+      const res = await api.previewPortfolio(draft, activePortfolioId)
       setPreviewHtml(res.html)
     } catch {
       // ignore preview error
@@ -144,8 +170,9 @@ export function DashboardPage() {
     setError('')
     setMessage('')
     try {
-      const updated = await api.updateMyPortfolio(form)
+      const updated = await api.updateMyPortfolio(form, activePortfolioId)
       setPortfolio(updated)
+      setAllPortfolios((prev) => prev.map((item) => (item.id === updated.id ? updated : item)))
       setMessage(t('savedMsg'))
       await refreshPreview(form)
     } catch (err) {
@@ -155,12 +182,27 @@ export function DashboardPage() {
     }
   }
 
+  const handleExportCurrent = async (format: ExportFormat) => {
+    setExportingFormat(format)
+    setError('')
+    setMessage('')
+    try {
+      const htmlDoc = previewHtml || (await api.exportPortfolioHtml(activePortfolioId)).html
+      await downloadPortfolioAs(htmlDoc, `portfolio-${activePortfolioId}`, format)
+      setMessage(t('panelExportDone'))
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Export failed')
+    } finally {
+      setExportingFormat(null)
+    }
+  }
+
   const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
     setError('')
     try {
-      const updated = await api.uploadAvatar(file)
+      const updated = await api.uploadAvatar(file, activePortfolioId)
       setPortfolio(updated)
       await refreshPreview(form)
     } catch (err) {
@@ -181,7 +223,7 @@ export function DashboardPage() {
       return
     }
     try {
-      const updated = await api.uploadResume(file)
+      const updated = await api.uploadResume(file, activePortfolioId)
       setPortfolio(updated)
       await refreshPreview(form)
     } catch (err) {
@@ -192,7 +234,7 @@ export function DashboardPage() {
   const handleDeleteResume = async () => {
     setError('')
     try {
-      const updated = await api.deleteResume()
+      const updated = await api.deleteResume(activePortfolioId)
       setPortfolio(updated)
       await refreshPreview(form)
     } catch (err) {
@@ -205,7 +247,7 @@ export function DashboardPage() {
     if (!file) return
     setError('')
     try {
-      const res = await api.uploadHtml(file)
+      const res = await api.uploadHtml(file, activePortfolioId)
       setPortfolio(res.portfolio)
       const nextForm: PortfolioUpdatePayload = {
         ...form,
@@ -224,7 +266,7 @@ export function DashboardPage() {
     if (!file) return
     setError('')
     try {
-      const updated = await api.uploadBackground(file)
+      const updated = await api.uploadBackground(file, activePortfolioId)
       setPortfolio(updated)
       const nextForm: PortfolioUpdatePayload = { ...form, bg_mode: 'upload' }
       setForm(nextForm)
@@ -237,7 +279,7 @@ export function DashboardPage() {
   const handleDeleteBackground = async () => {
     setError('')
     try {
-      const updated = await api.deleteBackground()
+      const updated = await api.deleteBackground(activePortfolioId)
       setPortfolio(updated)
       const nextForm: PortfolioUpdatePayload = { ...form, bg_mode: updated.bg_mode }
       setForm(nextForm)
@@ -360,20 +402,81 @@ export function DashboardPage() {
           <div>
             <h1 className="text-2xl font-extrabold md:text-3xl">{t('dashboardTitle')}</h1>
             <p className="mt-1 font-mono text-xs text-[var(--muted)]">
-              USER_ID: #{portfolio.user_id} · @{portfolio.username} · {portfolio.views} {t('viewsLabel')}
+              USER_ID: #{portfolio.user_id} · PORTFOLIO: #{portfolio.id} · @{portfolio.username} ·{' '}
+              {portfolio.views} {t('viewsLabel')}
             </p>
           </div>
 
-          <button
-            type="button"
-            disabled={saving}
-            onClick={handleSave}
-            className="brutal-btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 text-sm disabled:opacity-50"
-          >
-            <Save size={16} />
-            <span>{saving ? t('saving') : t('saveBtn')}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            {onOpenPanel && (
+              <button
+                type="button"
+                onClick={onOpenPanel}
+                className="brutal-btn inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-bold"
+              >
+                <LayoutGrid size={15} />
+                <span>{t('panelBackToPanel')}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              disabled={exportingFormat !== null}
+              onClick={() => handleExportCurrent('png')}
+              className="brutal-btn inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-bold"
+            >
+              <ImageDown size={15} />
+              <span>{exportingFormat === 'png' ? t('panelExporting') : 'PNG'}</span>
+            </button>
+
+            <button
+              type="button"
+              disabled={exportingFormat !== null}
+              onClick={() => handleExportCurrent('pdf')}
+              className="brutal-btn inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-bold"
+            >
+              <FileDown size={15} />
+              <span>{exportingFormat === 'pdf' ? t('panelExporting') : 'PDF'}</span>
+            </button>
+
+            <a
+              href={api.getPortfolioBackupUrl(portfolio.id)}
+              download
+              className="brutal-btn inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-bold"
+            >
+              <Download size={15} />
+              <span>ZIP</span>
+            </a>
+
+            <button
+              type="button"
+              disabled={saving}
+              onClick={handleSave}
+              className="brutal-btn-primary inline-flex items-center justify-center gap-2 px-6 py-2.5 text-sm disabled:opacity-50"
+            >
+              <Save size={16} />
+              <span>{saving ? t('saving') : t('saveBtn')}</span>
+            </button>
+          </div>
         </div>
+
+        {allPortfolios.length > 1 && onSelectPortfolio && (
+          <div className="mt-4 flex flex-wrap items-center gap-3 border-2 border-[var(--border-subtle)] bg-[var(--surface-alt)] px-3 py-2.5">
+            <span className="text-xs font-bold">{t('panelSwitchPortfolio')}</span>
+            <select
+              value={portfolio.id}
+              onChange={(e) => onSelectPortfolio(e.target.value)}
+              className="brutal-input max-w-xs px-2.5 py-1.5 text-xs font-bold"
+            >
+              {allPortfolios.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.portfolio_name || item.full_name || item.id}
+                  {item.is_primary ? ` (${t('panelPrimaryBadge')})` : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
           {/* Direct Route Box */}
@@ -503,6 +606,15 @@ export function DashboardPage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="md:col-span-2">
+            <label className="mb-1 block text-xs font-bold">{t('panelPortfolioNameLabel')}</label>
+            <input
+              type="text"
+              value={form.portfolio_name}
+              onChange={(e) => setForm({ ...form, portfolio_name: e.target.value })}
+              className="brutal-input"
+            />
+          </div>
           <div>
             <label className="mb-1 block text-xs font-bold">{t('fullName')}</label>
             <input

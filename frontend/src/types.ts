@@ -46,8 +46,11 @@ export interface CustomSection {
 }
 
 export interface Portfolio {
+  id: string
   user_id: string
   username: string
+  portfolio_name: string
+  is_primary: boolean
   full_name: string
   title: string
   bio: string
@@ -80,6 +83,7 @@ export interface Portfolio {
 }
 
 export interface PortfolioUpdatePayload {
+  portfolio_name: string
   full_name: string
   title: string
   bio: string
@@ -99,6 +103,14 @@ export interface PortfolioUpdatePayload {
   bg_color: string
 }
 
+export interface PanelOverviewResponse {
+  user: User
+  total_count: number
+  public_count: number
+  total_views: number
+  portfolios: Portfolio[]
+}
+
 export interface BgPresetMeta {
   id: string
   name_fa: string
@@ -116,8 +128,10 @@ export interface BgAnimationMeta {
 }
 
 export interface PublicPortfolioCard {
+  portfolio_id: string
   user_id: string
   username: string
+  portfolio_name: string
   full_name: string
   title: string
   bio: string
