@@ -11,6 +11,10 @@ def utc_now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def current_year_month() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m")
+
+
 @contextmanager
 def get_db() -> Iterator[sqlite3.Connection]:
     ensure_data_dirs()
@@ -60,12 +64,32 @@ def init_db() -> None:
                 updated_at TEXT NOT NULL,
                 FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
             );
+
+            CREATE TABLE IF NOT EXISTS portfolio_monthly_views (
+                user_id INTEGER NOT NULL,
+                year_month TEXT NOT NULL,
+                views INTEGER NOT NULL DEFAULT 0,
+                PRIMARY KEY (user_id, year_month),
+                FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+            );
             """
         )
 
-        count = conn.execute("SELECT COUNT(*) AS cnt FROM users").fetchone()["cnt"]
-        if count == 0:
-            _seed_demo_data(conn)
+        _seed_demo_data(conn)
+
+        ym = current_year_month()
+        existing_monthly = conn.execute(
+            "SELECT COUNT(*) AS cnt FROM portfolio_monthly_views WHERE year_month = ?",
+            (ym,),
+        ).fetchone()["cnt"]
+        if existing_monthly == 0:
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO portfolio_monthly_views (user_id, year_month, views)
+                SELECT user_id, ?, views FROM portfolios WHERE views > 0
+                """,
+                (ym,),
+            )
 
 
 def _seed_demo_data(conn: sqlite3.Connection) -> None:
@@ -155,9 +179,66 @@ def _seed_demo_data(conn: sqlite3.Connection) -> None:
                 }
             ],
         },
+        {
+            "username": "artin_ml",
+            "password": "demo123",
+            "full_name": "آرتین کاظمی",
+            "title": "مهندس یادگیری ماشین و هوش مصنوعی",
+            "bio": "توسعه مدل‌های پردازش زبان فارسی و سرویس‌های استنتاج سریع با PyTorch و FastAPI.",
+            "phone": "09127778899",
+            "email": "artin@example.com",
+            "location": "اصفهان، ایران",
+            "open_to_job": 1,
+            "is_public": 1,
+            "template_id": "cyber-terminal",
+            "views": 42,
+            "links": [
+                {"id": "l1", "platform": "github", "label": "GitHub", "url": "https://github.com/example"},
+                {"id": "l2", "platform": "telegram", "label": "Telegram", "url": "https://t.me/example"},
+            ],
+            "sections": [
+                {
+                    "id": "s1",
+                    "header": "پروژه‌های هوش مصنوعی",
+                    "content_html": "<p>طراحی مدل دسته‌بندی متون فارسی و بهینه‌سازی زمان استنتاج روی GPU.</p>",
+                }
+            ],
+        },
+        {
+            "username": "nila_arch",
+            "password": "demo123",
+            "full_name": "نیلا فرهادی",
+            "title": "توسعه‌دهنده فرانت‌اند و طراح تعاملی",
+            "bio": "ساخت رابط‌های کاربری مدرن، تایپوگرافی دقیق و تجربه کاربری روان در React.",
+            "phone": "09124445566",
+            "email": "nila@example.com",
+            "location": "تهران، ایران",
+            "open_to_job": 0,
+            "is_public": 1,
+            "template_id": "bauhaus-pop",
+            "views": 31,
+            "links": [
+                {"id": "l1", "platform": "linkedin", "label": "LinkedIn", "url": "https://linkedin.com/in/example"},
+                {"id": "l2", "platform": "website", "label": "Website", "url": "https://example.com"},
+            ],
+            "sections": [
+                {
+                    "id": "s1",
+                    "header": "رویکرد طراحی",
+                    "content_html": "<p>ترکیب اصول باهاوس با سیستم‌های طراحی مدرن در وب.</p>",
+                }
+            ],
+        },
     ]
 
+    ym = current_year_month()
     for item in demo_accounts:
+        exists = conn.execute(
+            "SELECT id FROM users WHERE LOWER(username) = LOWER(?)",
+            (item["username"],),
+        ).fetchone()
+        if exists:
+            continue
         cur = conn.execute(
             "INSERT INTO users (username, password_hash, session_token, created_at) VALUES (?, ?, NULL, ?)",
             (item["username"], hash_password(item["password"]), now),
@@ -190,4 +271,8 @@ def _seed_demo_data(conn: sqlite3.Connection) -> None:
                 now,
                 now,
             ),
+        )
+        conn.execute(
+            "INSERT OR IGNORE INTO portfolio_monthly_views (user_id, year_month, views) VALUES (?, ?, ?)",
+            (user_id, ym, item["views"]),
         )

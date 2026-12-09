@@ -3,7 +3,7 @@ import re
 from typing import List, Optional
 from fastapi import APIRouter, Query
 
-from ..database import get_db
+from ..database import current_year_month, get_db
 from ..models import DiscoverResponse, PublicPortfolioCard
 
 router = APIRouter(prefix="/api/discover", tags=["discover"])
@@ -25,6 +25,7 @@ def _row_to_card(row) -> PublicPortfolioCard:
         links=json.loads(row["links_json"] or "[]"),
         open_to_job=bool(row["open_to_job"]),
         views=row["views"],
+        monthly_views=row["monthly_views"] or 0,
         has_avatar=has_avatar,
         has_resume=has_resume,
         avatar_url=f"/users/{user_id}/avatar" if has_avatar else None,
@@ -58,18 +59,30 @@ def discover(
     q: Optional[str] = Query(default=None),
     open_only: bool = Query(default=False),
 ):
+    ym = current_year_month()
     with get_db() as conn:
         public_rows = conn.execute(
             """
-            SELECT p.*, u.username
+            SELECT p.*, u.username, COALESCE(m.views, 0) AS monthly_views
             FROM portfolios p
             JOIN users u ON u.id = p.user_id
+            LEFT JOIN portfolio_monthly_views m
+              ON m.user_id = p.user_id AND m.year_month = ?
             WHERE p.is_public = 1
-            """
+            """,
+            (ym,),
         ).fetchall()
 
-    most_visited_rows = sorted(public_rows, key=lambda r: r["views"], reverse=True)[:12]
-    open_to_job_rows = [r for r in sorted(public_rows, key=lambda r: r["updated_at"], reverse=True) if r["open_to_job"] == 1][:12]
+    most_visited_rows = sorted(
+        public_rows,
+        key=lambda r: (r["monthly_views"] or 0, r["views"]),
+        reverse=True,
+    )[:24]
+    open_to_job_rows = [
+        r
+        for r in sorted(public_rows, key=lambda r: r["updated_at"], reverse=True)
+        if r["open_to_job"] == 1
+    ][:12]
     recent_rows = sorted(public_rows, key=lambda r: r["updated_at"], reverse=True)[:12]
 
     search_results: List[PublicPortfolioCard] = []
@@ -79,7 +92,7 @@ def discover(
             for r in public_rows
             if (not open_only or r["open_to_job"] == 1) and _matches_query(r, q or "")
         ]
-        filtered.sort(key=lambda r: (r["views"], r["updated_at"]), reverse=True)
+        filtered.sort(key=lambda r: (r["monthly_views"] or 0, r["views"], r["updated_at"]), reverse=True)
         search_results = [_row_to_card(r) for r in filtered]
 
     return DiscoverResponse(

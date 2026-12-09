@@ -13,6 +13,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
   const { t, user } = useApp()
   const [query, setQuery] = useState('')
   const [openOnly, setOpenOnly] = useState(false)
+  const [showAllMostVisited, setShowAllMostVisited] = useState(false)
   const [data, setData] = useState<DiscoverResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -160,20 +161,40 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
       {!loading && data && !isSearching && (
         <>
-          {/* Most Visited */}
+          {/* Most Visited (Top 3 Monthly + Show More) */}
           <section className="space-y-4">
             <div className="flex items-center justify-between border-b-2 border-[var(--border)] pb-2">
               <h2 className="flex items-center gap-2 text-xl font-extrabold">
                 <Flame size={20} />
                 <span>{t('mostVisited')}</span>
               </h2>
-              <span className="font-mono text-xs">{data.most_visited.length}</span>
+              <span className="font-mono text-xs">
+                {showAllMostVisited
+                  ? data.most_visited.length
+                  : Math.min(3, data.most_visited.length)}
+                /{data.most_visited.length}
+              </span>
             </div>
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {data.most_visited.map((card) => (
-                <PortfolioCard key={card.user_id} card={card} />
-              ))}
+              {(showAllMostVisited ? data.most_visited : data.most_visited.slice(0, 3)).map(
+                (card) => (
+                  <PortfolioCard key={card.user_id} card={card} showMonthly />
+                ),
+              )}
             </div>
+            {data.most_visited.length > 3 && (
+              <div className="flex justify-center pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowAllMostVisited((prev) => !prev)}
+                  className="brutal-btn px-5 py-2 font-mono text-xs font-bold"
+                >
+                  {showAllMostVisited
+                    ? t('showLessBtn')
+                    : `${t('showMoreBtn')} (+${data.most_visited.length - 3})`}
+                </button>
+              </div>
+            )}
           </section>
 
           {/* Currently Open to Job (Compact Cards) */}

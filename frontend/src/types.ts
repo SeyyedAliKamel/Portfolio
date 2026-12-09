@@ -92,6 +92,7 @@ export interface PublicPortfolioCard {
   links: SocialLink[]
   open_to_job: boolean
   views: number
+  monthly_views: number
   has_avatar: boolean
   has_resume: boolean
   avatar_url: string | null

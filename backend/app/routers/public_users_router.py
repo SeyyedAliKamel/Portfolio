@@ -3,7 +3,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse, HTMLResponse
 
 from ..config import get_user_dir
-from ..database import get_db
+from ..database import current_year_month, get_db
 from ..templates_engine import render_portfolio_html
 
 router = APIRouter(prefix="/users", tags=["public-users"])
@@ -26,6 +26,14 @@ def view_user_portfolio(user_id: int):
             raise HTTPException(status_code=404, detail="Portfolio not found")
 
         conn.execute("UPDATE portfolios SET views = views + 1 WHERE user_id = ?", (user_id,))
+        conn.execute(
+            """
+            INSERT INTO portfolio_monthly_views (user_id, year_month, views)
+            VALUES (?, ?, 1)
+            ON CONFLICT(user_id, year_month) DO UPDATE SET views = views + 1
+            """,
+            (user_id, current_year_month()),
+        )
         portfolio = dict(row)
 
     uploaded_html = ""

@@ -101,6 +101,7 @@ class PublicPortfolioCard(BaseModel):
     links: List[SocialLink]
     open_to_job: bool
     views: int
+    monthly_views: int = 0
     has_avatar: bool
     has_resume: bool
     avatar_url: Optional[str]

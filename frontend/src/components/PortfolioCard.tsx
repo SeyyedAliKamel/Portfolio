@@ -6,9 +6,11 @@ import { PlatformIcon } from './PlatformIcon'
 export function PortfolioCard({
   card,
   compact = false,
+  showMonthly = false,
 }: {
   card: PublicPortfolioCard
   compact?: boolean
+  showMonthly?: boolean
 }) {
   const { t } = useApp()
 
@@ -144,7 +146,9 @@ export function PortfolioCard({
         <div className="mb-4 flex flex-wrap items-center gap-3 font-mono text-xs text-[var(--muted)]">
           <span className="inline-flex items-center gap-1">
             <Eye size={14} />
-            {card.views} {t('viewsLabel')}
+            {showMonthly
+              ? `${card.monthly_views} ${t('monthlyViewsLabel')}`
+              : `${card.views} ${t('viewsLabel')}`}
           </span>
           {card.location && (
             <span className="inline-flex items-center gap-1">
