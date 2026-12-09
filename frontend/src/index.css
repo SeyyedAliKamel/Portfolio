@@ -388,16 +388,18 @@ html[data-theme='violet'] .brutal-input {
   }
 }
 
-.brutal-glare-btn {
-  position: relative;
-  overflow: hidden;
-  border: var(--border-w) solid var(--glare-accent);
-  border-radius: var(--radius-btn);
-  background-color: var(--glare-bg);
-  color: var(--glare-text);
-  font-weight: 800;
-  animation: glare-pulse 2.8s ease-in-out infinite;
-  transition: transform 0.12s ease, background-color 0.15s ease;
+@layer components {
+  .brutal-glare-btn {
+    position: relative;
+    overflow: hidden;
+    border: var(--border-w) solid var(--glare-accent);
+    border-radius: var(--radius-btn);
+    background-color: var(--glare-bg);
+    color: var(--glare-text);
+    font-weight: 800;
+    animation: glare-pulse 2.8s ease-in-out infinite;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+  }
 }
 
 .brutal-glare-btn::after {

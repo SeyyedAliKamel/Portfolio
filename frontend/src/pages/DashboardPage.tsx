@@ -740,17 +740,20 @@ export function DashboardPage() {
 
       {/* Always-visible floating chat-style Live Preview button while in Editor */}
       {previewWindow !== 'maximized' && (
-        <button
-          type="button"
-          onClick={() =>
-            setPreviewWindow((prev) => (prev === 'minimized' ? 'open' : 'minimized'))
-          }
-          className="brutal-glare-btn fixed bottom-5 end-5 z-50 inline-flex items-center gap-2 px-4 py-3 text-xs font-extrabold shadow-lg"
-        >
-          <span className="h-2.5 w-2.5 animate-pulse bg-[var(--glare-accent)]" />
-          {previewWindow === 'open' ? <Minus size={16} /> : <Eye size={16} />}
-          <span>{t('previewTitle')}</span>
-        </button>
+        <div className="fixed bottom-5 end-5 z-50">
+          <button
+            type="button"
+            data-testid="live-preview-chat-btn"
+            onClick={() =>
+              setPreviewWindow((prev) => (prev === 'minimized' ? 'open' : 'minimized'))
+            }
+            className="brutal-glare-btn inline-flex items-center gap-2 px-4 py-3 text-xs font-extrabold shadow-lg"
+          >
+            <span className="h-2.5 w-2.5 animate-pulse bg-[var(--glare-accent)]" />
+            {previewWindow === 'open' ? <Minus size={16} /> : <Eye size={16} />}
+            <span>{t('previewTitle')}</span>
+          </button>
+        </div>
       )}
     </main>
   )
