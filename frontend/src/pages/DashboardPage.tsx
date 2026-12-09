@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   ArrowDown,
   ArrowUp,
@@ -49,28 +49,12 @@ import type {
   Portfolio,
   PortfolioUpdatePayload,
   TemplateId,
-  Theme,
 } from '../types'
 
 const MAX_RESUME_BYTES = 5 * 1024 * 1024
 
-const THEME_TO_TEMPLATE: Record<Theme, TemplateId> = {
-  dark: 'brutalist-grid',
-  light: 'resume-minimal',
-  cyber: 'cyber-terminal',
-  acid: 'acid-brutal',
-  violet: 'editorial-split',
-  bauhaus: 'bauhaus-pop',
-  sakura: 'sakura-blossom',
-  emerald: 'emerald-studio',
-  sunset: 'sunset-synth',
-  banana: 'banana-pop',
-  royal: 'royal-crimson',
-  amethyst: 'amethyst-velvet',
-}
-
 export function DashboardPage() {
-  const { t, lang, theme } = useApp()
+  const { t, lang } = useApp()
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null)
   const [templates, setTemplates] = useState<HtmlTemplateMeta[]>([])
   const [bgPresets, setBgPresets] = useState<BgPresetMeta[]>([])
@@ -84,7 +68,6 @@ export function DashboardPage() {
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [copiedUrl, setCopiedUrl] = useState(false)
-  const prevThemeRef = useRef<Theme>(theme)
 
   useEffect(() => {
     Promise.all([api.getMyPortfolio(), api.getTemplates(), api.getBackgrounds()])
@@ -120,18 +103,7 @@ export function DashboardPage() {
       .finally(() => setLoading(false))
   }, [])
 
-  // Sync matching template when user switches theme
-  useEffect(() => {
-    if (prevThemeRef.current === theme) return
-    prevThemeRef.current = theme
-    setForm((prev) => {
-      if (!prev || prev.html_mode !== 'template') return prev
-      const mapped = THEME_TO_TEMPLATE[theme]
-      return mapped && prev.template_id !== mapped ? { ...prev, template_id: mapped } : prev
-    })
-  }, [theme])
-
-  // Auto-update preview whenever form text, sections, links, html_mode, template_id, or theme changes
+  // Auto-update preview whenever form text, sections, links, html_mode, template_id, or background changes
   useEffect(() => {
     if (!form) return
     setPreviewSyncing(true)
@@ -145,7 +117,7 @@ export function DashboardPage() {
         .finally(() => setPreviewSyncing(false))
     }, 260)
     return () => window.clearTimeout(timer)
-  }, [form, theme])
+  }, [form])
 
   if (loading || !portfolio || !form) {
     return (

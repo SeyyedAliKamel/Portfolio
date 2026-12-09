@@ -1,17 +1,5 @@
 export type Lang = 'fa' | 'en'
-export type Theme =
-  | 'dark'
-  | 'light'
-  | 'cyber'
-  | 'acid'
-  | 'violet'
-  | 'bauhaus'
-  | 'sakura'
-  | 'emerald'
-  | 'sunset'
-  | 'banana'
-  | 'royal'
-  | 'amethyst'
+export type Theme = 'dark' | 'light'
 export type HtmlMode = 'template' | 'custom' | 'upload'
 export type BgMode = 'theme' | 'preset' | 'upload' | 'animation'
 export type TemplateId =

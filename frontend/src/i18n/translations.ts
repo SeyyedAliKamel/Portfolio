@@ -6,7 +6,9 @@ export const translations = {
     heroSub:
       'فرم مشخصات را پر کنید، لینک‌ها و بخش‌های متنی دلخواه با ویرایشگر پیشرفته بسازید، رزومه PDF آپلود کنید و قالب آماده یا HTML شخصی خودتان را روی آدرس اختصاصی اجرا کنید.',
     navDiscover: 'کشف پورتفولیوها',
-    navBuilder: 'داشبورد و ساخت',
+    navBuilder: 'ویرایشگر پورتفولیو',
+    navMyPortfolio: 'مشاهده پورتفولیوی من',
+    navProfile: 'پروفایل',
     navLogin: 'ورود / ثبت‌نام',
     navLogout: 'خروج',
     themeDark: 'مشکی / سفید',
@@ -132,7 +134,9 @@ export const translations = {
     heroSub:
       'Fill out your profile, add custom rich-text sections, attach icon links and a 5 MB PDF resume, and choose a built-in template or your own custom HTML under your personal URL.',
     navDiscover: 'Discover',
-    navBuilder: 'Builder Dashboard',
+    navBuilder: 'Portfolio Editor',
+    navMyPortfolio: 'My Live Portfolio',
+    navProfile: 'Profile',
     navLogin: 'Login / Register',
     navLogout: 'Logout',
     themeDark: 'Black / White',
