@@ -10,7 +10,7 @@ router = APIRouter(prefix="/users", tags=["public-users"])
 
 
 @router.get("/{user_id}/portfolio", response_class=HTMLResponse)
-def view_user_portfolio(user_id: int):
+def view_user_portfolio(user_id: str):
     """Serve the user's rendered portfolio (accessible by link even if private) and count visits."""
     with get_db() as conn:
         row = conn.execute(
@@ -49,7 +49,7 @@ def view_user_portfolio(user_id: int):
 
 
 @router.get("/{user_id}/resume")
-def view_user_resume(user_id: int):
+def view_user_resume(user_id: str):
     with get_db() as conn:
         row = conn.execute(
             "SELECT resume_filename FROM portfolios WHERE user_id = ?",
@@ -71,7 +71,7 @@ def view_user_resume(user_id: int):
 
 
 @router.get("/{user_id}/avatar")
-def view_user_avatar(user_id: int):
+def view_user_avatar(user_id: str):
     with get_db() as conn:
         row = conn.execute(
             "SELECT avatar_filename FROM portfolios WHERE user_id = ?",
@@ -90,7 +90,7 @@ def view_user_avatar(user_id: int):
 
 
 @router.get("/{user_id}/background")
-def view_user_background(user_id: int):
+def view_user_background(user_id: str):
     with get_db() as conn:
         row = conn.execute(
             "SELECT bg_filename FROM portfolios WHERE user_id = ?",

@@ -28,7 +28,7 @@ export type LinkPlatform =
   | 'email'
 
 export interface User {
-  id: number
+  id: string
   username: string
 }
 
@@ -46,7 +46,7 @@ export interface CustomSection {
 }
 
 export interface Portfolio {
-  user_id: number
+  user_id: string
   username: string
   full_name: string
   title: string
@@ -116,7 +116,7 @@ export interface BgAnimationMeta {
 }
 
 export interface PublicPortfolioCard {
-  user_id: number
+  user_id: string
   username: string
   full_name: string
   title: string

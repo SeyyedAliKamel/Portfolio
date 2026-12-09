@@ -55,7 +55,7 @@ def _row_to_portfolio_response(row) -> PortfolioResponse:
     )
 
 
-def _fetch_portfolio_row(conn, user_id: int):
+def _fetch_portfolio_row(conn, user_id: str):
     row = conn.execute(
         """
         SELECT p.*, u.username

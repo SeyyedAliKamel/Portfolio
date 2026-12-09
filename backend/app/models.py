@@ -37,7 +37,7 @@ class AuthRequest(BaseModel):
 
 
 class UserResponse(BaseModel):
-    id: int
+    id: str
     username: str
 
 
@@ -75,7 +75,7 @@ class PortfolioUpdate(BaseModel):
 
 
 class PortfolioResponse(BaseModel):
-    user_id: int
+    user_id: str
     username: str
     full_name: str
     title: str
@@ -109,7 +109,7 @@ class PortfolioResponse(BaseModel):
 
 
 class PublicPortfolioCard(BaseModel):
-    user_id: int
+    user_id: str
     username: str
     full_name: str
     title: str

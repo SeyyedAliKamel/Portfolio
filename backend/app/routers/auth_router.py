@@ -7,7 +7,7 @@ from ..auth import (
     hash_password,
     verify_password,
 )
-from ..database import get_db, utc_now_iso
+from ..database import generate_unique_user_id, get_db, utc_now_iso
 from ..models import AuthRequest, UserResponse
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -28,11 +28,11 @@ def register(payload: AuthRequest, response: Response):
         if existing:
             raise HTTPException(status_code=409, detail="Username already exists")
 
-        cur = conn.execute(
-            "INSERT INTO users (username, password_hash, session_token, created_at) VALUES (?, ?, ?, ?)",
-            (username, pw_hash, token, now),
+        user_id = generate_unique_user_id(conn)
+        conn.execute(
+            "INSERT INTO users (id, username, password_hash, session_token, created_at) VALUES (?, ?, ?, ?, ?)",
+            (user_id, username, pw_hash, token, now),
         )
-        user_id = cur.lastrowid
 
         conn.execute(
             """

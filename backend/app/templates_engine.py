@@ -23,14 +23,14 @@ TEMPLATE_BRUTALIST_GRID = """<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{name}} — Portfolio</title>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; border-radius: 0 !important; }
     body {
       margin: 0;
       background: #0b0b0d;
       color: #f4f4f5;
-      font-family: 'Vazirmatn', 'JetBrains Mono', system-ui, sans-serif;
+      font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif;
       line-height: 1.7;
     }
     a { color: inherit; text-decoration: none; }
@@ -122,7 +122,7 @@ TEMPLATE_RESUME_MINIMAL = """<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{name}} — CV</title>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; border-radius: 0 !important; }
     body {
@@ -201,10 +201,10 @@ TEMPLATE_EDITORIAL_SPLIT = """<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{name}} — Profile</title>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; border-radius: 0 !important; }
-    body { margin: 0; background: #0d0d10; color: #e4e4e7; font-family: 'Vazirmatn', sans-serif; line-height: 1.75; }
+    body { margin: 0; background: #0d0d10; color: #e4e4e7; font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif; line-height: 1.75; }
     a { color: inherit; text-decoration: none; }
     .split { display: grid; grid-template-columns: 340px 1fr; min-height: 100vh; }
     @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
@@ -267,12 +267,12 @@ TEMPLATE_CYBER_TERMINAL = """<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{name}} — Cyber Portfolio</title>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; border-radius: 0 !important; }
     body {
       margin: 0; background: #060b19; color: #e0f2fe;
-      font-family: 'Vazirmatn', 'JetBrains Mono', sans-serif; line-height: 1.7;
+      font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif; line-height: 1.7;
       background-image: linear-gradient(to right, rgba(34,211,238,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(34,211,238,0.06) 1px, transparent 1px);
       background-size: 28px 28px;
     }
@@ -349,12 +349,12 @@ TEMPLATE_BAUHAUS_POP = """<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{name}} — Bauhaus Portfolio</title>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; border-radius: 0 !important; }
     body {
       margin: 0; background: #f8f4ec; color: #18181b;
-      font-family: 'Vazirmatn', system-ui, sans-serif; line-height: 1.7; padding: 28px 16px 56px;
+      font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif; line-height: 1.7; padding: 28px 16px 56px;
     }
     a { color: inherit; text-decoration: none; }
     .wrap { max-width: 980px; margin: 0 auto; }
@@ -424,7 +424,7 @@ TEMPLATE_ACID_BRUTAL = """<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{name}} — Acid Brutal</title>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; border-radius: 0 !important; }
     body { margin: 0; background: #0a0d08; color: #f7fee7; font-family: 'Vazirmatn', sans-serif; line-height: 1.7; }
@@ -488,12 +488,12 @@ TEMPLATE_SAKURA_BLOSSOM = """<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{name}} — Sakura Blossom</title>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0; background: linear-gradient(160deg, #fff5f7 0%, #ffe4ec 55%, #fdf2f8 100%);
-      color: #3b0724; font-family: 'Vazirmatn', sans-serif; line-height: 1.75;
+      color: #3b0724; font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif; line-height: 1.75;
       min-height: 100vh; overflow-x: hidden; position: relative;
     }
     a { color: inherit; text-decoration: none; }
@@ -599,10 +599,10 @@ TEMPLATE_EMERALD_STUDIO = """<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{name}} — Emerald Studio</title>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; background: #04120c; color: #ecfdf5; font-family: 'Vazirmatn', sans-serif; line-height: 1.75; }
+    body { margin: 0; background: #04120c; color: #ecfdf5; font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif; line-height: 1.75; }
     a { color: inherit; text-decoration: none; }
     .wrap { max-width: 1020px; margin: 0 auto; padding: 32px 20px 64px; }
     .hero {
@@ -659,12 +659,12 @@ TEMPLATE_SUNSET_SYNTH = """<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{name}} — Sunset Synth</title>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0; background: linear-gradient(180deg, #140812 0%, #240c1e 100%);
-      color: #fff1f2; font-family: 'Vazirmatn', sans-serif; line-height: 1.75; min-height: 100vh;
+      color: #fff1f2; font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif; line-height: 1.75; min-height: 100vh;
     }
     a { color: inherit; text-decoration: none; }
     .wrap { max-width: 1020px; margin: 0 auto; padding: 32px 20px 64px; }
@@ -722,11 +722,11 @@ TEMPLATE_BANANA_POP = """<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{name}} — Banana Pop</title>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
     body {
-      margin: 0; color: #291d0a; font-family: 'Vazirmatn', sans-serif; line-height: 1.75;
+      margin: 0; color: #291d0a; font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif; line-height: 1.75;
       background-color: #fef9c3;
       background-image: radial-gradient(rgba(234, 179, 8, 0.35) 2px, transparent 2px);
       background-size: 24px 24px;
@@ -787,11 +787,11 @@ TEMPLATE_ROYAL_CRIMSON = """<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{name}} — Royal Crimson</title>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; border-radius: 0 !important; }
     body {
-      margin: 0; color: #f5f5f4; font-family: 'Vazirmatn', sans-serif; line-height: 1.75;
+      margin: 0; color: #f5f5f4; font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif; line-height: 1.75;
       background-color: #18181b;
       background-image: repeating-linear-gradient(45deg, rgba(212,175,55,0.05) 0, rgba(212,175,55,0.05) 1px, transparent 1px, transparent 26px),
                         repeating-linear-gradient(-45deg, rgba(153,27,27,0.09) 0, rgba(153,27,27,0.09) 1px, transparent 1px, transparent 26px);
@@ -855,10 +855,10 @@ TEMPLATE_AMETHYST_VELVET = """<!DOCTYPE html>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{name}} — Amethyst Velvet</title>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
-    body { margin: 0; background: radial-gradient(circle at top right, #2e1065 0%, #12091f 58%); color: #f3e8ff; font-family: 'Vazirmatn', sans-serif; line-height: 1.75; min-height: 100vh; }
+    body { margin: 0; background: radial-gradient(circle at top right, #2e1065 0%, #12091f 58%); color: #f3e8ff; font-family: 'Vazirmatn', 'Inter', system-ui, sans-serif; line-height: 1.75; min-height: 100vh; }
     a { color: inherit; text-decoration: none; }
     .wrap { max-width: 980px; margin: 0 auto; padding: 34px 20px 64px; }
     .hero {

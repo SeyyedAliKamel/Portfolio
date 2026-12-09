@@ -1,10 +1,12 @@
 import json
+import secrets
+import shutil
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Iterator
 
-from .config import DB_PATH, ensure_data_dirs
+from .config import DB_PATH, USERS_DATA_DIR, ensure_data_dirs
 
 
 def utc_now_iso() -> str:
@@ -13,6 +15,15 @@ def utc_now_iso() -> str:
 
 def current_year_month() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m")
+
+
+def generate_unique_user_id(conn: sqlite3.Connection) -> str:
+    """Generate a random 10-character hex user ID not yet present in the database."""
+    while True:
+        candidate = secrets.token_hex(5)
+        exists = conn.execute("SELECT 1 FROM users WHERE id = ?", (candidate,)).fetchone()
+        if not exists:
+            return candidate
 
 
 @contextmanager
@@ -34,7 +45,7 @@ def init_db() -> None:
         conn.executescript(
             """
             CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id TEXT PRIMARY KEY,
                 username TEXT UNIQUE NOT NULL,
                 password_hash TEXT NOT NULL,
                 session_token TEXT,
@@ -42,7 +53,7 @@ def init_db() -> None:
             );
 
             CREATE TABLE IF NOT EXISTS portfolios (
-                user_id INTEGER PRIMARY KEY,
+                user_id TEXT PRIMARY KEY,
                 full_name TEXT NOT NULL DEFAULT '',
                 title TEXT NOT NULL DEFAULT '',
                 bio TEXT NOT NULL DEFAULT '',
@@ -71,7 +82,7 @@ def init_db() -> None:
             );
 
             CREATE TABLE IF NOT EXISTS portfolio_monthly_views (
-                user_id INTEGER NOT NULL,
+                user_id TEXT NOT NULL,
                 year_month TEXT NOT NULL,
                 views INTEGER NOT NULL DEFAULT 0,
                 PRIMARY KEY (user_id, year_month),
@@ -96,6 +107,14 @@ def init_db() -> None:
             if col not in cols:
                 conn.execute(stmt)
 
+        # Migrate legacy sequential integer user IDs (1, 2, 3...) to random hex IDs
+        user_cols = {
+            row["name"]: row["type"].upper()
+            for row in conn.execute("PRAGMA table_info(users)").fetchall()
+        }
+        if user_cols.get("id") == "INTEGER":
+            _migrate_integer_ids_to_random(conn)
+
         _seed_demo_data(conn)
 
         ym = current_year_month()
@@ -111,6 +130,120 @@ def init_db() -> None:
                 """,
                 (ym,),
             )
+
+
+def _migrate_integer_ids_to_random(conn: sqlite3.Connection) -> None:
+    """Convert legacy integer user IDs (1, 2, ...) to random 10-char hex IDs and move user folders."""
+    old_users = conn.execute("SELECT * FROM users").fetchall()
+    id_map = {}
+    used = set()
+    for u in old_users:
+        while True:
+            new_id = secrets.token_hex(5)
+            if new_id not in used:
+                used.add(new_id)
+                id_map[str(u["id"])] = new_id
+                break
+
+    conn.executescript(
+        """
+        CREATE TABLE users_new (
+            id TEXT PRIMARY KEY,
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            session_token TEXT,
+            created_at TEXT NOT NULL
+        );
+        CREATE TABLE portfolios_new (
+            user_id TEXT PRIMARY KEY,
+            full_name TEXT NOT NULL DEFAULT '',
+            title TEXT NOT NULL DEFAULT '',
+            bio TEXT NOT NULL DEFAULT '',
+            phone TEXT NOT NULL DEFAULT '',
+            email TEXT NOT NULL DEFAULT '',
+            location TEXT NOT NULL DEFAULT '',
+            links_json TEXT NOT NULL DEFAULT '[]',
+            sections_json TEXT NOT NULL DEFAULT '[]',
+            is_public INTEGER NOT NULL DEFAULT 1,
+            open_to_job INTEGER NOT NULL DEFAULT 0,
+            html_mode TEXT NOT NULL DEFAULT 'template',
+            template_id TEXT NOT NULL DEFAULT 'brutalist-grid',
+            custom_html TEXT NOT NULL DEFAULT '',
+            uploaded_html_filename TEXT NOT NULL DEFAULT '',
+            avatar_filename TEXT NOT NULL DEFAULT '',
+            resume_filename TEXT NOT NULL DEFAULT '',
+            bg_mode TEXT NOT NULL DEFAULT 'theme',
+            bg_preset TEXT NOT NULL DEFAULT 'geometric-horizon',
+            bg_animation TEXT NOT NULL DEFAULT 'stars',
+            bg_color TEXT NOT NULL DEFAULT '',
+            bg_filename TEXT NOT NULL DEFAULT '',
+            views INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT NOT NULL,
+            updated_at TEXT NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users_new (id) ON DELETE CASCADE
+        );
+        CREATE TABLE portfolio_monthly_views_new (
+            user_id TEXT NOT NULL,
+            year_month TEXT NOT NULL,
+            views INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY (user_id, year_month),
+            FOREIGN KEY (user_id) REFERENCES users_new (id) ON DELETE CASCADE
+        );
+        """
+    )
+
+    for u in old_users:
+        conn.execute(
+            "INSERT INTO users_new (id, username, password_hash, session_token, created_at) VALUES (?, ?, ?, ?, ?)",
+            (id_map[str(u["id"])], u["username"], u["password_hash"], u["session_token"], u["created_at"]),
+        )
+
+    for p in conn.execute("SELECT * FROM portfolios").fetchall():
+        new_uid = id_map.get(str(p["user_id"]), str(p["user_id"]))
+        conn.execute(
+            """
+            INSERT INTO portfolios_new (
+                user_id, full_name, title, bio, phone, email, location,
+                links_json, sections_json, is_public, open_to_job,
+                html_mode, template_id, custom_html,
+                uploaded_html_filename, avatar_filename, resume_filename,
+                bg_mode, bg_preset, bg_animation, bg_color, bg_filename,
+                views, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                new_uid, p["full_name"], p["title"], p["bio"], p["phone"], p["email"], p["location"],
+                p["links_json"], p["sections_json"], p["is_public"], p["open_to_job"],
+                p["html_mode"], p["template_id"], p["custom_html"],
+                p["uploaded_html_filename"], p["avatar_filename"], p["resume_filename"],
+                p["bg_mode"], p["bg_preset"], p["bg_animation"], p["bg_color"], p["bg_filename"],
+                p["views"], p["created_at"], p["updated_at"],
+            ),
+        )
+
+    for mv in conn.execute("SELECT * FROM portfolio_monthly_views").fetchall():
+        new_uid = id_map.get(str(mv["user_id"]), str(mv["user_id"]))
+        conn.execute(
+            "INSERT OR IGNORE INTO portfolio_monthly_views_new (user_id, year_month, views) VALUES (?, ?, ?)",
+            (new_uid, mv["year_month"], mv["views"]),
+        )
+
+    conn.executescript(
+        """
+        DROP TABLE portfolio_monthly_views;
+        DROP TABLE portfolios;
+        DROP TABLE users;
+        ALTER TABLE users_new RENAME TO users;
+        ALTER TABLE portfolios_new RENAME TO portfolios;
+        ALTER TABLE portfolio_monthly_views_new RENAME TO portfolio_monthly_views;
+        """
+    )
+
+    for old_uid, new_uid in id_map.items():
+        old_dir = USERS_DATA_DIR / old_uid
+        new_dir = USERS_DATA_DIR / new_uid
+        if old_dir.exists() and not new_dir.exists():
+            shutil.move(str(old_dir), str(new_dir))
 
 
 def _seed_demo_data(conn: sqlite3.Connection) -> None:
@@ -260,11 +393,11 @@ def _seed_demo_data(conn: sqlite3.Connection) -> None:
         ).fetchone()
         if exists:
             continue
-        cur = conn.execute(
-            "INSERT INTO users (username, password_hash, session_token, created_at) VALUES (?, ?, NULL, ?)",
-            (item["username"], hash_password(item["password"]), now),
+        user_id = generate_unique_user_id(conn)
+        conn.execute(
+            "INSERT INTO users (id, username, password_hash, session_token, created_at) VALUES (?, ?, ?, NULL, ?)",
+            (user_id, item["username"], hash_password(item["password"]), now),
         )
-        user_id = cur.lastrowid
         conn.execute(
             """
             INSERT INTO portfolios (
