@@ -5,13 +5,15 @@ import { Navbar } from './components/Navbar'
 import { AppProvider, useApp } from './context/AppContext'
 import { AuthPage } from './pages/AuthPage'
 import { DashboardPage } from './pages/DashboardPage'
+import { DiscoverPage } from './pages/DiscoverPage'
 import { HomePage } from './pages/HomePage'
 import { UserPanelPage } from './pages/UserPanelPage'
 
-type Page = 'home' | 'auth' | 'panel' | 'dashboard'
+type Page = 'home' | 'discover' | 'auth' | 'panel' | 'dashboard'
 
 function pathToPage(pathname: string): Page {
   const clean = pathname.replace(/\/+$/, '') || '/'
+  if (clean === '/discover') return 'discover'
   if (clean === '/user/panel' || clean === '/panel') return 'panel'
   if (clean === '/user/editor') return 'dashboard'
   if (clean === '/auth' || clean === '/login' || clean === '/register') return 'auth'
@@ -24,6 +26,7 @@ function readPortfolioIdFromSearch(): string | undefined {
 }
 
 function pageToPath(page: Page, portfolioId?: string): string {
+  if (page === 'discover') return '/discover'
   if (page === 'panel') return '/user/panel'
   if (page === 'dashboard') {
     return portfolioId ? `/user/editor?id=${encodeURIComponent(portfolioId)}` : '/user/editor'
@@ -85,6 +88,7 @@ function AppShell() {
       <Navbar page={page} onNavigate={(p) => navigate(p)} />
       <div className="relative flex-1">
         {page === 'home' && <HomePage onNavigate={(p) => navigate(p)} />}
+        {page === 'discover' && <DiscoverPage onNavigate={(p) => navigate(p)} />}
         {page === 'auth' && <AuthPage onSuccess={() => navigate('panel')} />}
         {(page === 'panel' || page === 'dashboard') && authLoading && (
           <main className="mx-auto max-w-7xl px-4 py-10">

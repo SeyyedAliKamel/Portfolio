@@ -1,58 +1,43 @@
 import { useEffect, useState } from 'react'
-import { Briefcase, Clock, Flame, Search, Sparkles, X } from 'lucide-react'
+import {
+  ArrowLeft,
+  ArrowRight,
+  Compass,
+  FileText,
+  ImageDown,
+  LayoutGrid,
+  Palette,
+  Sparkles,
+} from 'lucide-react'
 import { api } from '../api/client'
-import { PortfolioCard } from '../components/PortfolioCard'
 import { useApp } from '../context/AppContext'
 import type { DiscoverResponse } from '../types'
 
 interface HomePageProps {
-  onNavigate: (page: 'home' | 'auth' | 'panel' | 'dashboard') => void
+  onNavigate: (page: 'home' | 'discover' | 'auth' | 'panel' | 'dashboard') => void
 }
 
 export function HomePage({ onNavigate }: HomePageProps) {
-  const { t, user } = useApp()
-  const [query, setQuery] = useState('')
-  const [openOnly, setOpenOnly] = useState(false)
-  const [showAllMostVisited, setShowAllMostVisited] = useState(false)
+  const { t, user, lang } = useApp()
   const [data, setData] = useState<DiscoverResponse | null>(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
-
-  const load = async (q: string, openFlag: boolean) => {
-    setLoading(true)
-    setError('')
-    try {
-      const res = await api.discover(q, openFlag)
-      setData(res)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load portfolios')
-    } finally {
-      setLoading(false)
-    }
-  }
 
   useEffect(() => {
-    void load('', false)
+    api
+      .discover('', false)
+      .then((res) => setData(res))
+      .catch(() => {
+        // ignore transient load failure for counter
+      })
   }, [])
 
-  const isSearching = Boolean(query.trim()) || openOnly
+  const ArrowIcon = lang === 'fa' ? ArrowLeft : ArrowRight
 
-  const handleSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
-    void load(query, openOnly)
-  }
-
-  const handleToggleOpenOnly = () => {
-    const next = !openOnly
-    setOpenOnly(next)
-    void load(query, next)
-  }
-
-  const handleClear = () => {
-    setQuery('')
-    setOpenOnly(false)
-    void load('', false)
-  }
+  const features = [
+    { icon: <FileText size={20} />, title: t('feat1Title'), desc: t('feat1Desc') },
+    { icon: <Palette size={20} />, title: t('feat2Title'), desc: t('feat2Desc') },
+    { icon: <LayoutGrid size={20} />, title: t('feat3Title'), desc: t('feat3Desc') },
+    { icon: <ImageDown size={20} />, title: t('feat4Title'), desc: t('feat4Desc') },
+  ]
 
   return (
     <main className="mx-auto max-w-7xl space-y-10 px-4 py-8">
@@ -70,14 +55,20 @@ export function HomePage({ onNavigate }: HomePageProps) {
           <div className="flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={() => onNavigate(user ? 'dashboard' : 'auth')}
+              onClick={() => onNavigate(user ? 'panel' : 'auth')}
               className="brutal-btn-primary px-5 py-2.5 text-sm"
             >
               {t('createPortfolioCta')}
             </button>
-            <a href="#discover-feed" className="brutal-btn px-5 py-2.5 text-sm font-bold">
-              {t('browseCta')}
-            </a>
+            <button
+              type="button"
+              data-testid="go-discover-cta"
+              onClick={() => onNavigate('discover')}
+              className="brutal-btn inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold"
+            >
+              <Compass size={16} />
+              <span>{t('browseCta')}</span>
+            </button>
           </div>
 
           {data && (
@@ -108,156 +99,32 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* Search & Filter */}
-      <section id="discover-feed" className="brutal-box p-4 md:p-5">
-        <form onSubmit={handleSearchSubmit} className="flex flex-col gap-3 md:flex-row">
-          <div className="relative flex-1">
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t('searchPlaceholder')}
-              className="brutal-input pe-10"
-            />
-            <Search
-              size={18}
-              className="pointer-events-none absolute top-1/2 -translate-y-1/2 text-[var(--muted)] ltr:right-3 rtl:left-3"
-            />
-          </div>
-
+      {/* Platform Features Overview + Link to Discover Page */}
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[var(--border)] pb-2">
+          <h2 className="text-xl font-extrabold">{t('homeFeaturesTitle')}</h2>
           <button
             type="button"
-            onClick={handleToggleOpenOnly}
-            className={`px-4 py-2.5 text-sm font-bold ${
-              openOnly ? 'brutal-btn-primary' : 'brutal-btn'
-            }`}
+            onClick={() => onNavigate('discover')}
+            className="brutal-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold"
           >
-            {t('openOnlyFilter')}
+            <span>{t('navDiscover')}</span>
+            <ArrowIcon size={14} />
           </button>
-
-          <button type="submit" className="brutal-btn-primary px-6 py-2.5 text-sm">
-            {t('searchBtn')}
-          </button>
-
-          {isSearching && (
-            <button
-              type="button"
-              onClick={handleClear}
-              className="brutal-btn inline-flex items-center justify-center gap-1 px-4 py-2.5 text-sm font-semibold"
-            >
-              <X size={15} />
-              <span>{t('clearSearch')}</span>
-            </button>
-          )}
-        </form>
-      </section>
-
-      {error && (
-        <div className="border-2 border-[var(--border)] bg-[var(--invert-bg)] p-4 text-sm font-bold text-[var(--invert-fg)]">
-          {error}
         </div>
-      )}
 
-      {loading && (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((i) => (
-            <div key={i} className="brutal-box h-56 animate-pulse p-5" />
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {features.map((feat, idx) => (
+            <article key={idx} className="brutal-box brutal-shadow flex flex-col gap-2.5 p-5">
+              <div className="inline-flex h-10 w-10 items-center justify-center border-2 border-[var(--border)] bg-[var(--surface-alt)]">
+                {feat.icon}
+              </div>
+              <h3 className="text-sm font-extrabold">{feat.title}</h3>
+              <p className="text-xs leading-relaxed text-[var(--muted)]">{feat.desc}</p>
+            </article>
           ))}
         </div>
-      )}
-
-      {!loading && data && isSearching && (
-        <section className="space-y-4">
-          <div className="flex items-center justify-between border-b-2 border-[var(--border)] pb-2">
-            <h2 className="flex items-center gap-2 text-xl font-extrabold">
-              <Search size={20} />
-              <span>{t('searchResultsTitle')}</span>
-            </h2>
-            <span className="font-mono text-xs">{data.search_results.length}</span>
-          </div>
-          {data.search_results.length === 0 ? (
-            <p className="brutal-box p-6 text-sm text-[var(--muted)]">{t('noResults')}</p>
-          ) : (
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {data.search_results.map((card) => (
-                <PortfolioCard key={card.user_id} card={card} />
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
-      {!loading && data && !isSearching && (
-        <>
-          {/* Most Visited (Top 3 Monthly + Show More) */}
-          <section className="space-y-4">
-            <div className="flex items-center justify-between border-b-2 border-[var(--border)] pb-2">
-              <h2 className="flex items-center gap-2 text-xl font-extrabold">
-                <Flame size={20} />
-                <span>{t('mostVisited')}</span>
-              </h2>
-              <span className="font-mono text-xs">
-                {showAllMostVisited
-                  ? data.most_visited.length
-                  : Math.min(3, data.most_visited.length)}
-                /{data.most_visited.length}
-              </span>
-            </div>
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {(showAllMostVisited ? data.most_visited : data.most_visited.slice(0, 3)).map(
-                (card) => (
-                  <PortfolioCard key={card.user_id} card={card} showMonthly />
-                ),
-              )}
-            </div>
-            {data.most_visited.length > 3 && (
-              <div className="flex justify-center pt-1">
-                <button
-                  type="button"
-                  onClick={() => setShowAllMostVisited((prev) => !prev)}
-                  className="brutal-btn px-5 py-2 font-mono text-xs font-bold"
-                >
-                  {showAllMostVisited
-                    ? t('showLessBtn')
-                    : `${t('showMoreBtn')} (+${data.most_visited.length - 3})`}
-                </button>
-              </div>
-            )}
-          </section>
-
-          {/* Currently Open to Job (Compact Cards) */}
-          <section className="space-y-4">
-            <div className="flex items-center justify-between border-b-2 border-[var(--border)] pb-2">
-              <h2 className="flex items-center gap-2 text-xl font-extrabold">
-                <Briefcase size={20} />
-                <span>{t('openToJobSection')}</span>
-              </h2>
-              <span className="font-mono text-xs">{data.open_to_job.length}</span>
-            </div>
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-              {data.open_to_job.map((card) => (
-                <PortfolioCard key={card.user_id} card={card} compact />
-              ))}
-            </div>
-          </section>
-
-          {/* Recently Added (Compact Cards) */}
-          <section className="space-y-4">
-            <div className="flex items-center justify-between border-b-2 border-[var(--border)] pb-2">
-              <h2 className="flex items-center gap-2 text-xl font-extrabold">
-                <Clock size={20} />
-                <span>{t('recentlyAdded')}</span>
-              </h2>
-              <span className="font-mono text-xs">{data.recently_added.length}</span>
-            </div>
-            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-              {data.recently_added.map((card) => (
-                <PortfolioCard key={card.user_id} card={card} compact />
-              ))}
-            </div>
-          </section>
-        </>
-      )}
+      </section>
     </main>
   )
 }

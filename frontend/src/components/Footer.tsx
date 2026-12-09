@@ -2,7 +2,7 @@ import { ExternalLink, Terminal } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 
 interface FooterProps {
-  onNavigate: (page: 'home' | 'auth' | 'panel' | 'dashboard') => void
+  onNavigate: (page: 'home' | 'discover' | 'auth' | 'panel' | 'dashboard') => void
 }
 
 export function Footer({ onNavigate }: FooterProps) {
@@ -29,7 +29,7 @@ export function Footer({ onNavigate }: FooterProps) {
             <button
               type="button"
               onClick={() => {
-                onNavigate('home')
+                onNavigate('discover')
                 window.scrollTo({ top: 0, behavior: 'smooth' })
               }}
               className="brutal-btn px-3 py-1.5 text-xs font-bold"
