@@ -1,0 +1,111 @@
+export type Lang = 'fa' | 'en'
+export type Theme = 'dark' | 'light'
+export type HtmlMode = 'template' | 'custom' | 'upload'
+export type TemplateId = 'brutalist-grid' | 'resume-minimal' | 'editorial-split'
+
+export type LinkPlatform =
+  | 'github'
+  | 'linkedin'
+  | 'telegram'
+  | 'twitter'
+  | 'instagram'
+  | 'youtube'
+  | 'dribbble'
+  | 'website'
+  | 'email'
+
+export interface User {
+  id: number
+  username: string
+}
+
+export interface SocialLink {
+  id: string
+  platform: LinkPlatform
+  label: string
+  url: string
+}
+
+export interface CustomSection {
+  id: string
+  header: string
+  content_html: string
+}
+
+export interface Portfolio {
+  user_id: number
+  username: string
+  full_name: string
+  title: string
+  bio: string
+  phone: string
+  email: string
+  location: string
+  links: SocialLink[]
+  sections: CustomSection[]
+  is_public: boolean
+  open_to_job: boolean
+  html_mode: HtmlMode
+  template_id: TemplateId
+  custom_html: string
+  has_uploaded_html: boolean
+  has_avatar: boolean
+  has_resume: boolean
+  resume_filename: string
+  views: number
+  portfolio_url: string
+  resume_url: string | null
+  avatar_url: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface PortfolioUpdatePayload {
+  full_name: string
+  title: string
+  bio: string
+  phone: string
+  email: string
+  location: string
+  links: SocialLink[]
+  sections: CustomSection[]
+  is_public: boolean
+  open_to_job: boolean
+  html_mode: HtmlMode
+  template_id: TemplateId
+  custom_html: string
+}
+
+export interface PublicPortfolioCard {
+  user_id: number
+  username: string
+  full_name: string
+  title: string
+  bio: string
+  location: string
+  links: SocialLink[]
+  open_to_job: boolean
+  views: number
+  has_avatar: boolean
+  has_resume: boolean
+  avatar_url: string | null
+  portfolio_url: string
+  resume_url: string | null
+  updated_at: string
+}
+
+export interface DiscoverResponse {
+  most_visited: PublicPortfolioCard[]
+  open_to_job: PublicPortfolioCard[]
+  recently_added: PublicPortfolioCard[]
+  search_results: PublicPortfolioCard[]
+}
+
+export interface HtmlTemplateMeta {
+  id: TemplateId
+  name_fa: string
+  name_en: string
+  description_fa: string
+  description_en: string
+  html: string
+}

@@ -1,0 +1,661 @@
+import { useEffect, useState } from 'react'
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  Copy,
+  Eye,
+  ExternalLink,
+  FileText,
+  Globe,
+  Lock,
+  Plus,
+  RefreshCw,
+  Save,
+  Trash2,
+  Upload,
+} from 'lucide-react'
+import { api } from '../api/client'
+import { HtmlEditor } from '../components/HtmlEditor'
+import { LinksBuilder } from '../components/LinksBuilder'
+import { RichTextEditor } from '../components/RichTextEditor'
+import { useApp } from '../context/AppContext'
+import type {
+  CustomSection,
+  HtmlMode,
+  HtmlTemplateMeta,
+  Portfolio,
+  PortfolioUpdatePayload,
+  TemplateId,
+} from '../types'
+
+const MAX_RESUME_BYTES = 5 * 1024 * 1024
+
+export function DashboardPage() {
+  const { t, lang } = useApp()
+  const [portfolio, setPortfolio] = useState<Portfolio | null>(null)
+  const [templates, setTemplates] = useState<HtmlTemplateMeta[]>([])
+  const [form, setForm] = useState<PortfolioUpdatePayload | null>(null)
+  const [previewHtml, setPreviewHtml] = useState('')
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const [copiedUrl, setCopiedUrl] = useState(false)
+
+  useEffect(() => {
+    Promise.all([api.getMyPortfolio(), api.getTemplates()])
+      .then(([p, tmpl]) => {
+        setPortfolio(p)
+        setTemplates(tmpl.templates)
+        const initialForm: PortfolioUpdatePayload = {
+          full_name: p.full_name,
+          title: p.title,
+          bio: p.bio,
+          phone: p.phone,
+          email: p.email,
+          location: p.location,
+          links: p.links,
+          sections: p.sections,
+          is_public: p.is_public,
+          open_to_job: p.open_to_job,
+          html_mode: p.html_mode,
+          template_id: p.template_id,
+          custom_html: p.custom_html,
+        }
+        setForm(initialForm)
+        return api.previewPortfolio(initialForm)
+      })
+      .then((res) => setPreviewHtml(res.html))
+      .catch((err) => setError(err instanceof Error ? err.message : 'Failed to load dashboard'))
+      .finally(() => setLoading(false))
+  }, [])
+
+  if (loading || !portfolio || !form) {
+    return (
+      <main className="mx-auto max-w-7xl px-4 py-10">
+        <div className="brutal-box h-64 animate-pulse p-6" />
+      </main>
+    )
+  }
+
+  const refreshPreview = async (draft: PortfolioUpdatePayload = form) => {
+    try {
+      const res = await api.previewPortfolio(draft)
+      setPreviewHtml(res.html)
+    } catch {
+      // ignore preview error
+    }
+  }
+
+  const handleSave = async () => {
+    setSaving(true)
+    setError('')
+    setMessage('')
+    try {
+      const updated = await api.updateMyPortfolio(form)
+      setPortfolio(updated)
+      setMessage(t('savedMsg'))
+      await refreshPreview(form)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Save failed')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setError('')
+    try {
+      const updated = await api.uploadAvatar(file)
+      setPortfolio(updated)
+      await refreshPreview(form)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Avatar upload failed')
+    }
+  }
+
+  const handleResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setError('')
+    if (!file.name.toLowerCase().endsWith('.pdf')) {
+      setError(t('resumeTypeError'))
+      return
+    }
+    if (file.size > MAX_RESUME_BYTES) {
+      setError(t('resumeMaxError'))
+      return
+    }
+    try {
+      const updated = await api.uploadResume(file)
+      setPortfolio(updated)
+      await refreshPreview(form)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Resume upload failed')
+    }
+  }
+
+  const handleDeleteResume = async () => {
+    setError('')
+    try {
+      const updated = await api.deleteResume()
+      setPortfolio(updated)
+      await refreshPreview(form)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to remove resume')
+    }
+  }
+
+  const handleHtmlFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setError('')
+    try {
+      const res = await api.uploadHtml(file)
+      setPortfolio(res.portfolio)
+      const nextForm: PortfolioUpdatePayload = {
+        ...form,
+        html_mode: 'upload',
+        custom_html: res.uploaded_html,
+      }
+      setForm(nextForm)
+      await refreshPreview(nextForm)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'HTML upload failed')
+    }
+  }
+
+  const addSection = () => {
+    const nextSec: CustomSection = {
+      id: `sec_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      header: '',
+      content_html: '<p></p>',
+    }
+    setForm({ ...form, sections: [...form.sections, nextSec] })
+  }
+
+  const updateSection = (idx: number, patch: Partial<CustomSection>) => {
+    const next = form.sections.map((s, i) => (i === idx ? { ...s, ...patch } : s))
+    setForm({ ...form, sections: next })
+  }
+
+  const moveSection = (idx: number, dir: -1 | 1) => {
+    const target = idx + dir
+    if (target < 0 || target >= form.sections.length) return
+    const next = [...form.sections]
+    ;[next[idx], next[target]] = [next[target], next[idx]]
+    setForm({ ...form, sections: next })
+  }
+
+  const removeSection = (idx: number) => {
+    setForm({ ...form, sections: form.sections.filter((_, i) => i !== idx) })
+  }
+
+  const loadStarterTemplate = () => {
+    const found = templates.find((item) => item.id === form.template_id)
+    if (!found) return
+    const nextForm: PortfolioUpdatePayload = {
+      ...form,
+      html_mode: 'custom',
+      custom_html: found.html,
+    }
+    setForm(nextForm)
+    void refreshPreview(nextForm)
+  }
+
+  const fullPortfolioUrl = `${window.location.origin}${portfolio.portfolio_url}`
+
+  const copyPortfolioUrl = async () => {
+    await navigator.clipboard.writeText(fullPortfolioUrl)
+    setCopiedUrl(true)
+    setTimeout(() => setCopiedUrl(false), 1800)
+  }
+
+  return (
+    <main className="mx-auto max-w-7xl space-y-6 px-4 py-8">
+      {/* Header & Direct URLs */}
+      <section className="brutal-box brutal-shadow p-5 md:p-6">
+        <div className="flex flex-col justify-between gap-4 border-b-2 border-[var(--border-subtle)] pb-5 md:flex-row md:items-center">
+          <div>
+            <h1 className="text-2xl font-extrabold md:text-3xl">{t('dashboardTitle')}</h1>
+            <p className="mt-1 font-mono text-xs text-[var(--muted)]">
+              USER_ID: #{portfolio.user_id} · @{portfolio.username} · {portfolio.views} {t('viewsLabel')}
+            </p>
+          </div>
+
+          <button
+            type="button"
+            disabled={saving}
+            onClick={handleSave}
+            className="brutal-btn-primary inline-flex items-center justify-center gap-2 px-6 py-3 text-sm disabled:opacity-50"
+          >
+            <Save size={16} />
+            <span>{saving ? t('saving') : t('saveBtn')}</span>
+          </button>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-3">
+          {/* Direct Route Box */}
+          <div className="border-2 border-[var(--border-subtle)] bg-[var(--bg)] p-4 lg:col-span-2">
+            <div className="mb-2 text-xs font-bold uppercase text-[var(--muted)]">
+              {t('yourUrls')}
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <code
+                dir="ltr"
+                className="flex-1 overflow-x-auto border border-[var(--border-subtle)] bg-[var(--surface)] px-3 py-2 font-mono text-xs"
+              >
+                {fullPortfolioUrl}
+              </code>
+              <button
+                type="button"
+                onClick={copyPortfolioUrl}
+                className="brutal-btn inline-flex items-center gap-1.5 px-3 py-2 text-xs font-bold"
+              >
+                {copiedUrl ? <Check size={14} /> : <Copy size={14} />}
+                <span>{copiedUrl ? t('copied') : t('copyLink')}</span>
+              </button>
+              <a
+                href={portfolio.portfolio_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="brutal-btn-primary inline-flex items-center gap-1.5 px-3 py-2 text-xs"
+              >
+                <span>{t('openLive')}</span>
+                <ExternalLink size={14} />
+              </a>
+            </div>
+            {portfolio.resume_url && (
+              <div className="mt-2 font-mono text-xs text-[var(--muted)]" dir="ltr">
+                Resume: {window.location.origin}
+                {portfolio.resume_url}
+              </div>
+            )}
+          </div>
+
+          {/* Visibility & Open to Job */}
+          <div className="space-y-3 border-2 border-[var(--border-subtle)] bg-[var(--bg)] p-4">
+            <div className="text-xs font-bold uppercase text-[var(--muted)]">
+              {t('visibilityLabel')}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setForm({ ...form, is_public: true })}
+                className={`flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold ${
+                  form.is_public ? 'brutal-btn-primary' : 'brutal-btn'
+                }`}
+              >
+                <Globe size={14} />
+                <span>{lang === 'fa' ? 'عمومی' : 'Public'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setForm({ ...form, is_public: false })}
+                className={`flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold ${
+                  !form.is_public ? 'brutal-btn-primary' : 'brutal-btn'
+                }`}
+              >
+                <Lock size={14} />
+                <span>{lang === 'fa' ? 'خصوصی' : 'Private'}</span>
+              </button>
+            </div>
+            <p className="text-[11px] text-[var(--muted)]">
+              {form.is_public ? t('publicLabel') : t('privateLabel')}
+            </p>
+
+            <label className="flex cursor-pointer items-center gap-2 border-t border-[var(--border-subtle)] pt-3 text-xs font-bold">
+              <input
+                type="checkbox"
+                checked={form.open_to_job}
+                onChange={(e) => setForm({ ...form, open_to_job: e.target.checked })}
+                className="h-4 w-4 accent-current"
+              />
+              <span>{t('openToJobToggle')}</span>
+            </label>
+          </div>
+        </div>
+
+        {message && (
+          <div className="mt-4 border-2 border-[var(--border)] bg-[var(--invert-bg)] p-3 text-xs font-bold text-[var(--invert-fg)]">
+            {message}
+          </div>
+        )}
+        {error && (
+          <div className="mt-4 border-2 border-[var(--border)] bg-[var(--surface-alt)] p-3 text-xs font-bold">
+            {error}
+          </div>
+        )}
+      </section>
+
+      {/* 1. Basic Info */}
+      <section className="brutal-box space-y-5 p-5 md:p-6">
+        <h2 className="border-b-2 border-[var(--border)] pb-2 text-lg font-extrabold">
+          {t('basicInfoTitle')}
+        </h2>
+
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+          {portfolio.avatar_url ? (
+            <img
+              src={`${portfolio.avatar_url}?v=${portfolio.updated_at}`}
+              alt={form.full_name}
+              className="h-20 w-20 border-2 border-[var(--border)] object-cover"
+            />
+          ) : (
+            <div className="flex h-20 w-20 items-center justify-center border-2 border-[var(--border)] font-mono text-xl font-bold">
+              {(form.full_name || portfolio.username).slice(0, 2).toUpperCase()}
+            </div>
+          )}
+          <div>
+            <div className="mb-2 text-xs font-bold">{t('avatarUpload')}</div>
+            <label className="brutal-btn inline-flex cursor-pointer items-center gap-2 px-4 py-2 text-xs font-bold">
+              <Upload size={14} />
+              <span>{t('chooseImage')}</span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif"
+                onChange={handleAvatarUpload}
+                className="hidden"
+              />
+            </label>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-bold">{t('fullName')}</label>
+            <input
+              type="text"
+              value={form.full_name}
+              onChange={(e) => setForm({ ...form, full_name: e.target.value })}
+              className="brutal-input"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-bold">{t('jobTitle')}</label>
+            <input
+              type="text"
+              value={form.title}
+              onChange={(e) => setForm({ ...form, title: e.target.value })}
+              className="brutal-input"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-bold">{t('phone')}</label>
+            <input
+              type="text"
+              dir="ltr"
+              value={form.phone}
+              onChange={(e) => setForm({ ...form, phone: e.target.value })}
+              className="brutal-input font-mono"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-bold">{t('email')}</label>
+            <input
+              type="email"
+              dir="ltr"
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              className="brutal-input font-mono"
+            />
+          </div>
+          <div className="md:col-span-2">
+            <label className="mb-1 block text-xs font-bold">{t('location')}</label>
+            <input
+              type="text"
+              value={form.location}
+              onChange={(e) => setForm({ ...form, location: e.target.value })}
+              className="brutal-input"
+            />
+          </div>
+          <div className="md:col-span-2">
+            <label className="mb-1 block text-xs font-bold">{t('bio')}</label>
+            <textarea
+              rows={3}
+              value={form.bio}
+              onChange={(e) => setForm({ ...form, bio: e.target.value })}
+              className="brutal-input"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Social Links with Icons */}
+      <section className="brutal-box space-y-4 p-5 md:p-6">
+        <h2 className="border-b-2 border-[var(--border)] pb-2 text-lg font-extrabold">
+          {t('linksTitle')}
+        </h2>
+        <LinksBuilder links={form.links} onChange={(links) => setForm({ ...form, links })} />
+      </section>
+
+      {/* 3. Custom Rich Text Sections */}
+      <section className="brutal-box space-y-4 p-5 md:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--border)] pb-2">
+          <h2 className="text-lg font-extrabold">{t('sectionsTitle')}</h2>
+          <button
+            type="button"
+            onClick={addSection}
+            className="brutal-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs"
+          >
+            <Plus size={15} />
+            <span>{t('addNewTextBtn').replace(/^\+\s*/, '')}</span>
+          </button>
+        </div>
+
+        {form.sections.length === 0 && (
+          <p className="border border-dashed border-[var(--border-subtle)] p-4 text-sm text-[var(--muted)]">
+            {t('noSectionsYet')}
+          </p>
+        )}
+
+        <div className="space-y-5">
+          {form.sections.map((sec, idx) => (
+            <div key={sec.id} className="space-y-3 border-2 border-[var(--border)] bg-[var(--bg)] p-4">
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={sec.header}
+                  onChange={(e) => updateSection(idx, { header: e.target.value })}
+                  placeholder={t('sectionHeaderPlaceholder')}
+                  className="brutal-input flex-1 font-bold"
+                />
+                <button
+                  type="button"
+                  onClick={() => moveSection(idx, -1)}
+                  disabled={idx === 0}
+                  className="brutal-btn p-2.5 disabled:opacity-30"
+                >
+                  <ArrowUp size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => moveSection(idx, 1)}
+                  disabled={idx === form.sections.length - 1}
+                  className="brutal-btn p-2.5 disabled:opacity-30"
+                >
+                  <ArrowDown size={15} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => removeSection(idx)}
+                  className="brutal-btn inline-flex items-center gap-1 px-3 py-2 text-xs font-bold"
+                >
+                  <Trash2 size={14} />
+                  <span>{t('deleteSection')}</span>
+                </button>
+              </div>
+              <RichTextEditor
+                value={sec.content_html}
+                onChange={(content_html) => updateSection(idx, { content_html })}
+              />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. Resume PDF Upload */}
+      <section className="brutal-box space-y-4 p-5 md:p-6">
+        <h2 className="border-b-2 border-[var(--border)] pb-2 text-lg font-extrabold">
+          {t('resumeTitle')}
+        </h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="brutal-btn-primary inline-flex cursor-pointer items-center gap-2 px-4 py-2.5 text-xs">
+            <Upload size={15} />
+            <span>{t('uploadResumeBtn')}</span>
+            <input
+              type="file"
+              accept=".pdf,application/pdf"
+              onChange={handleResumeUpload}
+              className="hidden"
+            />
+          </label>
+
+          {portfolio.resume_url && (
+            <>
+              <a
+                href={portfolio.resume_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="brutal-btn inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold"
+              >
+                <FileText size={15} />
+                <span>{t('viewResume')}</span>
+              </a>
+              <button
+                type="button"
+                onClick={handleDeleteResume}
+                className="brutal-btn inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold"
+              >
+                <Trash2 size={15} />
+                <span>{t('removeResumeBtn')}</span>
+              </button>
+            </>
+          )}
+        </div>
+      </section>
+
+      {/* 5. HTML Design & Customization */}
+      <section className="brutal-box space-y-5 p-5 md:p-6">
+        <h2 className="border-b-2 border-[var(--border)] pb-2 text-lg font-extrabold">
+          {t('htmlTitle')}
+        </h2>
+
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          {(
+            [
+              { id: 'template', title: t('modeTemplate'), desc: t('modeTemplateDesc') },
+              { id: 'custom', title: t('modeCustom'), desc: t('modeCustomDesc') },
+              { id: 'upload', title: t('modeUpload'), desc: t('modeUploadDesc') },
+            ] as { id: HtmlMode; title: string; desc: string }[]
+          ).map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => setForm({ ...form, html_mode: m.id })}
+              className={`border-2 p-4 text-start transition-colors ${
+                form.html_mode === m.id
+                  ? 'border-[var(--border)] bg-[var(--invert-bg)] text-[var(--invert-fg)]'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg)] hover:border-[var(--border)]'
+              }`}
+            >
+              <div className="text-sm font-extrabold">{m.title}</div>
+              <div className="mt-1 text-xs opacity-80">{m.desc}</div>
+            </button>
+          ))}
+        </div>
+
+        {form.html_mode === 'template' && (
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+            {templates.map((tpl) => (
+              <button
+                key={tpl.id}
+                type="button"
+                onClick={() => setForm({ ...form, template_id: tpl.id as TemplateId })}
+                className={`border-2 p-4 text-start ${
+                  form.template_id === tpl.id
+                    ? 'border-[var(--border)] bg-[var(--surface-alt)] brutal-shadow'
+                    : 'border-[var(--border-subtle)] bg-[var(--bg)]'
+                }`}
+              >
+                <div className="font-mono text-[11px] uppercase text-[var(--muted)]">{tpl.id}</div>
+                <div className="mt-1 text-sm font-extrabold">
+                  {lang === 'fa' ? tpl.name_fa : tpl.name_en}
+                </div>
+                <div className="mt-1 text-xs text-[var(--muted)]">
+                  {lang === 'fa' ? tpl.description_fa : tpl.description_en}
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {form.html_mode === 'custom' && (
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={loadStarterTemplate}
+                className="brutal-btn px-3 py-2 text-xs font-bold"
+              >
+                {t('loadStarterBtn')} ({form.template_id})
+              </button>
+            </div>
+            <HtmlEditor
+              value={form.custom_html}
+              onChange={(custom_html) => setForm({ ...form, custom_html })}
+            />
+          </div>
+        )}
+
+        {form.html_mode === 'upload' && (
+          <div className="space-y-3 border-2 border-dashed border-[var(--border-subtle)] p-5">
+            <label className="brutal-btn-primary inline-flex cursor-pointer items-center gap-2 px-4 py-2.5 text-xs">
+              <Upload size={15} />
+              <span>{t('uploadHtmlBtn')}</span>
+              <input
+                type="file"
+                accept=".html,.htm,text/html"
+                onChange={handleHtmlFileUpload}
+                className="hidden"
+              />
+            </label>
+            {portfolio.has_uploaded_html && (
+              <p className="font-mono text-xs text-[var(--muted)]">
+                Uploaded: custom.html ({t('openLive')}: {portfolio.portfolio_url})
+              </p>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Live Preview */}
+      <section className="brutal-box space-y-4 p-5 md:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--border)] pb-2">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold">
+            <Eye size={18} />
+            <span>{t('previewTitle')}</span>
+          </h2>
+          <button
+            type="button"
+            onClick={() => void refreshPreview(form)}
+            className="brutal-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold"
+          >
+            <RefreshCw size={14} />
+            <span>{t('refreshPreview')}</span>
+          </button>
+        </div>
+
+        <iframe
+          title="Portfolio Live Preview"
+          srcDoc={previewHtml}
+          sandbox="allow-scripts allow-same-origin"
+          className="h-[540px] w-full border-2 border-[var(--border)] bg-white"
+        />
+      </section>
+    </main>
+  )
+}

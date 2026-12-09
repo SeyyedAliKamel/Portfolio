@@ -1,0 +1,90 @@
+import json
+import re
+from typing import List, Optional
+from fastapi import APIRouter, Query
+
+from ..database import get_db
+from ..models import DiscoverResponse, PublicPortfolioCard
+
+router = APIRouter(prefix="/api/discover", tags=["discover"])
+
+TAG_RE = re.compile(r"<[^>]+>")
+
+
+def _row_to_card(row) -> PublicPortfolioCard:
+    user_id = row["user_id"]
+    has_avatar = bool(row["avatar_filename"])
+    has_resume = bool(row["resume_filename"])
+    return PublicPortfolioCard(
+        user_id=user_id,
+        username=row["username"],
+        full_name=row["full_name"] or row["username"],
+        title=row["title"],
+        bio=row["bio"],
+        location=row["location"],
+        links=json.loads(row["links_json"] or "[]"),
+        open_to_job=bool(row["open_to_job"]),
+        views=row["views"],
+        has_avatar=has_avatar,
+        has_resume=has_resume,
+        avatar_url=f"/users/{user_id}/avatar" if has_avatar else None,
+        portfolio_url=f"/users/{user_id}/portfolio",
+        resume_url=f"/users/{user_id}/resume" if has_resume else None,
+        updated_at=row["updated_at"],
+    )
+
+
+def _matches_query(row, query: str) -> bool:
+    q = query.lower().strip()
+    if not q:
+        return True
+    plain_sections = TAG_RE.sub(" ", row["sections_json"] or "")
+    haystack = " ".join(
+        [
+            str(row["username"] or ""),
+            str(row["full_name"] or ""),
+            str(row["title"] or ""),
+            str(row["bio"] or ""),
+            str(row["location"] or ""),
+            str(row["links_json"] or ""),
+            plain_sections,
+        ]
+    ).lower()
+    return q in haystack
+
+
+@router.get("", response_model=DiscoverResponse)
+def discover(
+    q: Optional[str] = Query(default=None),
+    open_only: bool = Query(default=False),
+):
+    with get_db() as conn:
+        public_rows = conn.execute(
+            """
+            SELECT p.*, u.username
+            FROM portfolios p
+            JOIN users u ON u.id = p.user_id
+            WHERE p.is_public = 1
+            """
+        ).fetchall()
+
+    most_visited_rows = sorted(public_rows, key=lambda r: r["views"], reverse=True)[:12]
+    open_to_job_rows = [r for r in sorted(public_rows, key=lambda r: r["updated_at"], reverse=True) if r["open_to_job"] == 1][:12]
+    recent_rows = sorted(public_rows, key=lambda r: r["updated_at"], reverse=True)[:12]
+
+    search_results: List[PublicPortfolioCard] = []
+    if (q and q.strip()) or open_only:
+        filtered = [
+            r
+            for r in public_rows
+            if (not open_only or r["open_to_job"] == 1) and _matches_query(r, q or "")
+        ]
+        filtered.sort(key=lambda r: (r["views"], r["updated_at"]), reverse=True)
+        search_results = [_row_to_card(r) for r in filtered]
+
+    return DiscoverResponse(
+        most_visited=[_row_to_card(r) for r in most_visited_rows],
+        open_to_job=[_row_to_card(r) for r in open_to_job_rows],
+        recently_added=[_row_to_card(r) for r in recent_rows],
+        search_results=search_results,
+    )

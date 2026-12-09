@@ -1,0 +1,109 @@
+from typing import List, Literal, Optional
+from pydantic import BaseModel, Field
+
+
+HtmlMode = Literal["template", "custom", "upload"]
+TemplateId = Literal["brutalist-grid", "resume-minimal", "editorial-split"]
+LinkPlatform = Literal[
+    "github",
+    "linkedin",
+    "telegram",
+    "twitter",
+    "instagram",
+    "youtube",
+    "dribbble",
+    "website",
+    "email",
+]
+
+
+class AuthRequest(BaseModel):
+    username: str = Field(..., min_length=2, max_length=40)
+    password: str = Field(..., min_length=3, max_length=128)
+
+
+class UserResponse(BaseModel):
+    id: int
+    username: str
+
+
+class SocialLink(BaseModel):
+    id: str
+    platform: LinkPlatform = "website"
+    label: str = ""
+    url: str = ""
+
+
+class CustomSection(BaseModel):
+    id: str
+    header: str = ""
+    content_html: str = ""
+
+
+class PortfolioUpdate(BaseModel):
+    full_name: str = ""
+    title: str = ""
+    bio: str = ""
+    phone: str = ""
+    email: str = ""
+    location: str = ""
+    links: List[SocialLink] = []
+    sections: List[CustomSection] = []
+    is_public: bool = True
+    open_to_job: bool = False
+    html_mode: HtmlMode = "template"
+    template_id: TemplateId = "brutalist-grid"
+    custom_html: str = ""
+
+
+class PortfolioResponse(BaseModel):
+    user_id: int
+    username: str
+    full_name: str
+    title: str
+    bio: str
+    phone: str
+    email: str
+    location: str
+    links: List[SocialLink]
+    sections: List[CustomSection]
+    is_public: bool
+    open_to_job: bool
+    html_mode: HtmlMode
+    template_id: TemplateId
+    custom_html: str
+    has_uploaded_html: bool
+    has_avatar: bool
+    has_resume: bool
+    resume_filename: str
+    views: int
+    portfolio_url: str
+    resume_url: Optional[str]
+    avatar_url: Optional[str]
+    created_at: str
+    updated_at: str
+
+
+class PublicPortfolioCard(BaseModel):
+    user_id: int
+    username: str
+    full_name: str
+    title: str
+    bio: str
+    location: str
+    links: List[SocialLink]
+    open_to_job: bool
+    views: int
+    has_avatar: bool
+    has_resume: bool
+    avatar_url: Optional[str]
+    portfolio_url: str
+    resume_url: Optional[str]
+    updated_at: str
+
+
+class DiscoverResponse(BaseModel):
+    most_visited: List[PublicPortfolioCard]
+    open_to_job: List[PublicPortfolioCard]
+    recently_added: List[PublicPortfolioCard]
+    search_results: List[PublicPortfolioCard]
