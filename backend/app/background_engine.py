@@ -408,13 +408,14 @@ def _animation_markup(anim_id: str) -> str:
     font-family: 'JetBrains Mono', monospace;
   }
   #pbg-code-pre {
-    margin: 0; white-space: pre-wrap; word-break: break-word;
-    font-size: 13px; line-height: 1.75;
-    color: rgba(148, 163, 184, 0.22);
+    display: inline; margin: 0; white-space: pre-wrap; word-break: break-word;
+    font-size: 15px; font-weight: 600; line-height: 1.85;
+    color: rgba(110, 231, 183, 0.56);
+    text-shadow: 0 0 10px rgba(52, 211, 153, 0.22);
   }
   .pbg-cursor {
-    display: inline-block; width: 8px; height: 15px; vertical-align: middle;
-    background: rgba(56, 189, 248, 0.45);
+    display: inline-block; width: 9px; height: 17px; vertical-align: text-bottom; margin-inline-start: 3px;
+    background: rgba(56, 189, 248, 0.85);
     animation: pbg-blink 0.8s steps(1) infinite;
   }
   @keyframes pbg-blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
@@ -430,12 +431,13 @@ def _animation_markup(anim_id: str) -> str:
     "const theme = { radius: '0px', contrast: 'high', mode: 'semi-brutalist' };\\nexport const renderLinks = (links) => links.map(icon => `<a href='${icon.url}'></a>`);\\n\\n"
   ];
   var text = snippets.join('') + snippets.join('');
-  var idx = 0;
+  var idx = 120;
+  el.textContent = text.slice(0, idx);
   setInterval(function(){
     idx++;
     if (idx > text.length) idx = 0;
     el.textContent = text.slice(0, idx);
-  }, 36);
+  }, 32);
 })();
 </script>"""
 
@@ -444,13 +446,14 @@ def _animation_markup(anim_id: str) -> str:
 <style>
   #portfolio-bg-layer { background: #0b0b10; overflow: hidden; }
   .pbg-emoji {
-    position: absolute; top: -40px; opacity: 0.42; user-select: none;
+    position: absolute; top: -48px; opacity: 0.85; user-select: none;
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
     animation: pbg-efall linear infinite;
   }
   @keyframes pbg-efall {
-    0% { transform: translateY(-40px) rotate(0deg); opacity: 0; }
-    12% { opacity: 0.45; }
-    88% { opacity: 0.4; }
+    0% { transform: translateY(-48px) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.88; }
+    90% { opacity: 0.82; }
     100% { transform: translateY(112vh) rotate(320deg); opacity: 0; }
   }
 </style>
@@ -460,14 +463,14 @@ def _animation_markup(anim_id: str) -> str:
   var l = document.getElementById('portfolio-bg-layer');
   if (!l) return;
   var pool = ['🚀','💻','✨','🎨','🔥','⚡','🌙','💎','🎧','🌸','🍌','👾','☕','📚'];
-  for (var i = 0; i < 28; i++) {
+  for (var i = 0; i < 38; i++) {
     var s = document.createElement('span');
     s.className = 'pbg-emoji';
     s.textContent = pool[Math.floor(Math.random() * pool.length)];
-    s.style.left = ((i * 19 + 5) % 96) + '%';
-    s.style.fontSize = (18 + (i % 4) * 6) + 'px';
-    s.style.animationDuration = (7 + (i % 6) * 1.4) + 's';
-    s.style.animationDelay = ((i % 7) * 0.85) + 's';
+    s.style.left = ((i * 17 + 3) % 95) + '%';
+    s.style.fontSize = (24 + (i % 4) * 7) + 'px';
+    s.style.animationDuration = (6.5 + (i % 5) * 1.3) + 's';
+    s.style.animationDelay = (-(i * 0.48)) + 's';
     l.appendChild(s);
   }
 })();
