@@ -982,6 +982,46 @@ export function DashboardPage() {
         )}
       </section>
 
+      {/* 8. Inline Live Preview (Visible when scrolling down in Editor) */}
+      <section data-testid="inline-live-preview" className="brutal-box space-y-4 p-5 md:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[var(--border)] pb-2">
+          <h2 className="flex items-center gap-2 text-lg font-extrabold">
+            <Eye size={18} />
+            <span>{t('previewTitle')}</span>
+            {previewSyncing && (
+              <span className="font-mono text-xs font-normal text-[var(--muted)]">
+                ({t('previewUpdating')})
+              </span>
+            )}
+          </h2>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void refreshPreview(form)}
+              className="brutal-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold"
+            >
+              <RefreshCw size={14} className={previewSyncing ? 'animate-spin' : ''} />
+              <span>{t('refreshPreview')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewWindow('maximized')}
+              className="brutal-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold"
+            >
+              <Maximize2 size={14} />
+              <span>{t('previewMaximize')}</span>
+            </button>
+          </div>
+        </div>
+
+        <iframe
+          title="Portfolio Inline Live Preview"
+          srcDoc={previewHtml}
+          sandbox="allow-scripts allow-same-origin"
+          className="h-[540px] w-full border-2 border-[var(--border)] bg-white"
+        />
+      </section>
+
       {/* Floating Chat-Like Live Preview Popup */}
       {previewWindow !== 'minimized' && (
         <div
