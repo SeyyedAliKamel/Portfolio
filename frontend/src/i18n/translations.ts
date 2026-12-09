@@ -1,6 +1,6 @@
 export const translations = {
   fa: {
-    brand: 'پورتفولیو // سیستم',
+    brand: 'پورتفولیو',
     tagline: 'ساخت و میزبانی پورتفولیو با فرم، ویرایشگر متن و کد HTML دلخواه',
     heroTitle: 'پورتفولیوی خود را بسازید، سفارشی کنید و منتشر نمایید.',
     heroSub:
@@ -130,7 +130,7 @@ export const translations = {
     footerStackNote: 'FastAPI + React + Docker · ذخیره‌سازی متمرکز در پوشه data',
   },
   en: {
-    brand: 'PORTFOLIO // SYS',
+    brand: 'Portfolio',
     tagline: 'Build & host your portfolio via form, rich text editor & custom HTML',
     heroTitle: 'Build, customize, and publish your portfolio.',
     heroSub:
