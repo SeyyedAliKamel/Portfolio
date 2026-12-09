@@ -59,6 +59,10 @@ def init_db() -> None:
                 uploaded_html_filename TEXT NOT NULL DEFAULT '',
                 avatar_filename TEXT NOT NULL DEFAULT '',
                 resume_filename TEXT NOT NULL DEFAULT '',
+                bg_mode TEXT NOT NULL DEFAULT 'theme',
+                bg_preset TEXT NOT NULL DEFAULT 'geometric-horizon',
+                bg_animation TEXT NOT NULL DEFAULT 'stars',
+                bg_filename TEXT NOT NULL DEFAULT '',
                 views INTEGER NOT NULL DEFAULT 0,
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL,
@@ -74,6 +78,21 @@ def init_db() -> None:
             );
             """
         )
+
+        # Safe additive migrations for existing SQLite databases
+        cols = {
+            row["name"]
+            for row in conn.execute("PRAGMA table_info(portfolios)").fetchall()
+        }
+        migrations = {
+            "bg_mode": "ALTER TABLE portfolios ADD COLUMN bg_mode TEXT NOT NULL DEFAULT 'theme'",
+            "bg_preset": "ALTER TABLE portfolios ADD COLUMN bg_preset TEXT NOT NULL DEFAULT 'geometric-horizon'",
+            "bg_animation": "ALTER TABLE portfolios ADD COLUMN bg_animation TEXT NOT NULL DEFAULT 'stars'",
+            "bg_filename": "ALTER TABLE portfolios ADD COLUMN bg_filename TEXT NOT NULL DEFAULT ''",
+        }
+        for col, stmt in migrations.items():
+            if col not in cols:
+                conn.execute(stmt)
 
         _seed_demo_data(conn)
 

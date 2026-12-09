@@ -3,6 +3,7 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 
 from ..auth import get_current_user
+from ..background_engine import BG_ANIMATIONS, get_presets_catalog
 from ..config import MAX_AVATAR_BYTES, MAX_HTML_BYTES, MAX_RESUME_BYTES, get_user_dir
 from ..database import get_db, utc_now_iso
 from ..models import PortfolioResponse, PortfolioUpdate
@@ -18,6 +19,7 @@ def _row_to_portfolio_response(row) -> PortfolioResponse:
     has_avatar = bool(row["avatar_filename"])
     has_resume = bool(row["resume_filename"])
     has_uploaded_html = bool(row["uploaded_html_filename"])
+    has_bg_image = bool(row["bg_filename"])
     return PortfolioResponse(
         user_id=user_id,
         username=row["username"],
@@ -34,6 +36,11 @@ def _row_to_portfolio_response(row) -> PortfolioResponse:
         html_mode=row["html_mode"],
         template_id=row["template_id"],
         custom_html=row["custom_html"],
+        bg_mode=row["bg_mode"],
+        bg_preset=row["bg_preset"],
+        bg_animation=row["bg_animation"],
+        has_bg_image=has_bg_image,
+        background_url=f"/users/{user_id}/background" if has_bg_image else None,
         has_uploaded_html=has_uploaded_html,
         has_avatar=has_avatar,
         has_resume=has_resume,
@@ -67,6 +74,14 @@ def list_templates():
     return {"templates": TEMPLATES_CATALOG}
 
 
+@router.get("/backgrounds")
+def list_backgrounds():
+    return {
+        "presets": get_presets_catalog(),
+        "animations": BG_ANIMATIONS,
+    }
+
+
 @router.get("/me", response_model=PortfolioResponse)
 def get_my_portfolio(user: dict = Depends(get_current_user)):
     with get_db() as conn:
@@ -97,6 +112,9 @@ def update_my_portfolio(payload: PortfolioUpdate, user: dict = Depends(get_curre
                 html_mode = ?,
                 template_id = ?,
                 custom_html = ?,
+                bg_mode = ?,
+                bg_preset = ?,
+                bg_animation = ?,
                 updated_at = ?
             WHERE user_id = ?
             """,
@@ -114,6 +132,9 @@ def update_my_portfolio(payload: PortfolioUpdate, user: dict = Depends(get_curre
                 payload.html_mode,
                 payload.template_id,
                 payload.custom_html,
+                payload.bg_mode,
+                payload.bg_preset,
+                payload.bg_animation,
                 now,
                 user["id"],
             ),
@@ -147,8 +168,13 @@ def preview_portfolio(payload: PortfolioUpdate, user: dict = Depends(get_current
             "html_mode": payload.html_mode,
             "template_id": payload.template_id,
             "custom_html": payload.custom_html,
+            "bg_mode": payload.bg_mode,
+            "bg_preset": payload.bg_preset,
+            "bg_animation": payload.bg_animation,
+            "bg_filename": row["bg_filename"],
             "avatar_filename": row["avatar_filename"],
             "resume_filename": row["resume_filename"],
+            "updated_at": row["updated_at"],
         }
         return {"html": render_portfolio_html(data, raw_override_html=uploaded_html)}
 
@@ -256,3 +282,61 @@ async def upload_html(file: UploadFile = File(...), user: dict = Depends(get_cur
             "portfolio": _row_to_portfolio_response(row),
             "uploaded_html": decoded_html,
         }
+
+
+@router.post("/upload-background", response_model=PortfolioResponse)
+async def upload_background(file: UploadFile = File(...), user: dict = Depends(get_current_user)):
+    ext = Path(file.filename or "").suffix.lower()
+    if ext not in ALLOWED_IMAGE_EXTS:
+        raise HTTPException(status_code=400, detail="Allowed image formats: PNG, JPG, JPEG, WEBP, GIF")
+
+    content = await file.read()
+    if len(content) > MAX_AVATAR_BYTES:
+        raise HTTPException(status_code=413, detail="Background image must be 5 MB or smaller")
+    if len(content) == 0:
+        raise HTTPException(status_code=400, detail="Uploaded image is empty")
+
+    user_dir = get_user_dir(user["id"])
+    for old_ext in ALLOWED_IMAGE_EXTS:
+        old_file = user_dir / f"background{old_ext}"
+        if old_file.exists():
+            old_file.unlink()
+
+    saved_name = f"background{ext}"
+    (user_dir / saved_name).write_bytes(content)
+
+    with get_db() as conn:
+        conn.execute(
+            """
+            UPDATE portfolios
+            SET bg_filename = ?,
+                bg_mode = 'upload',
+                updated_at = ?
+            WHERE user_id = ?
+            """,
+            (saved_name, utc_now_iso(), user["id"]),
+        )
+        row = _fetch_portfolio_row(conn, user["id"])
+        return _row_to_portfolio_response(row)
+
+
+@router.delete("/background", response_model=PortfolioResponse)
+def delete_background(user: dict = Depends(get_current_user)):
+    user_dir = get_user_dir(user["id"])
+    for old_ext in ALLOWED_IMAGE_EXTS:
+        old_file = user_dir / f"background{old_ext}"
+        if old_file.exists():
+            old_file.unlink()
+    with get_db() as conn:
+        conn.execute(
+            """
+            UPDATE portfolios
+            SET bg_filename = '',
+                bg_mode = CASE WHEN bg_mode = 'upload' THEN 'theme' ELSE bg_mode END,
+                updated_at = ?
+            WHERE user_id = ?
+            """,
+            (utc_now_iso(), user["id"]),
+        )
+        row = _fetch_portfolio_row(conn, user["id"])
+        return _row_to_portfolio_response(row)

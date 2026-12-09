@@ -2,6 +2,8 @@ import html
 import json
 from typing import Any, Dict, List
 
+from .background_engine import inject_portfolio_background
+
 PLATFORM_ICONS: Dict[str, str] = {
     "github": '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.17c-3.2.7-3.88-1.36-3.88-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.02 11.02 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>',
     "linkedin": '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5ZM3 9h4v12H3V9Zm7 0h3.8v1.64h.05c.53-1 1.82-2.06 3.75-2.06 4.01 0 4.75 2.64 4.75 6.08V21h-4v-5.6c0-1.34-.03-3.06-1.87-3.06-1.87 0-2.16 1.46-2.16 2.96V21h-4V9Z"/></svg>',
@@ -893,4 +895,17 @@ def render_portfolio_html(portfolio: Dict[str, Any], raw_override_html: str = ""
     output = source_html
     for key, val in replacements.items():
         output = output.replace(key, val)
-    return output
+
+    has_bg_image = bool(portfolio.get("bg_filename"))
+    background_url = (
+        f"/users/{user_id}/background?v={html.escape(str(portfolio.get('updated_at') or ''), quote=True)}"
+        if has_bg_image
+        else ""
+    )
+    return inject_portfolio_background(
+        output,
+        bg_mode=str(portfolio.get("bg_mode") or "theme"),
+        bg_preset=str(portfolio.get("bg_preset") or "geometric-horizon"),
+        bg_animation=str(portfolio.get("bg_animation") or "stars"),
+        background_url=background_url,
+    )

@@ -5,11 +5,15 @@ import {
   Check,
   Code2,
   Copy,
+  Cpu,
   Eye,
   ExternalLink,
   FileText,
   FileUp,
+  Flower2,
   Globe,
+  Image as ImageIcon,
+  Layers,
   LayoutTemplate,
   Lock,
   Maximize2,
@@ -19,8 +23,12 @@ import {
   Plus,
   RefreshCw,
   Save,
+  Share2,
+  Sparkles,
+  SunMedium,
   Trash2,
   Upload,
+  Waves,
 } from 'lucide-react'
 import { api } from '../api/client'
 import { HtmlEditor } from '../components/HtmlEditor'
@@ -29,6 +37,9 @@ import { RichTextEditor } from '../components/RichTextEditor'
 import { ThemeTemplateCard } from '../components/ThemeTemplateCard'
 import { useApp } from '../context/AppContext'
 import type {
+  BgAnimationMeta,
+  BgMode,
+  BgPresetMeta,
   CustomSection,
   HtmlMode,
   HtmlTemplateMeta,
@@ -56,6 +67,8 @@ export function DashboardPage() {
   const { t, lang, theme } = useApp()
   const [portfolio, setPortfolio] = useState<Portfolio | null>(null)
   const [templates, setTemplates] = useState<HtmlTemplateMeta[]>([])
+  const [bgPresets, setBgPresets] = useState<BgPresetMeta[]>([])
+  const [bgAnimations, setBgAnimations] = useState<BgAnimationMeta[]>([])
   const [form, setForm] = useState<PortfolioUpdatePayload | null>(null)
   const [previewHtml, setPreviewHtml] = useState('')
   const [previewSyncing, setPreviewSyncing] = useState(false)
@@ -68,10 +81,12 @@ export function DashboardPage() {
   const prevThemeRef = useRef<Theme>(theme)
 
   useEffect(() => {
-    Promise.all([api.getMyPortfolio(), api.getTemplates()])
-      .then(([p, tmpl]) => {
+    Promise.all([api.getMyPortfolio(), api.getTemplates(), api.getBackgrounds()])
+      .then(([p, tmpl, bgs]) => {
         setPortfolio(p)
         setTemplates(tmpl.templates)
+        setBgPresets(bgs.presets)
+        setBgAnimations(bgs.animations)
         const initialForm: PortfolioUpdatePayload = {
           full_name: p.full_name,
           title: p.title,
@@ -86,6 +101,9 @@ export function DashboardPage() {
           html_mode: p.html_mode,
           template_id: p.template_id,
           custom_html: p.custom_html,
+          bg_mode: p.bg_mode || 'theme',
+          bg_preset: p.bg_preset || 'geometric-horizon',
+          bg_animation: p.bg_animation || 'stars',
         }
         setForm(initialForm)
         return api.previewPortfolio(initialForm)
@@ -216,6 +234,75 @@ export function DashboardPage() {
       await refreshPreview(nextForm)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'HTML upload failed')
+    }
+  }
+
+  const handleBackgroundUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setError('')
+    try {
+      const updated = await api.uploadBackground(file)
+      setPortfolio(updated)
+      const nextForm: PortfolioUpdatePayload = { ...form, bg_mode: 'upload' }
+      setForm(nextForm)
+      await refreshPreview(nextForm)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Background image upload failed')
+    }
+  }
+
+  const handleDeleteBackground = async () => {
+    setError('')
+    try {
+      const updated = await api.deleteBackground()
+      setPortfolio(updated)
+      const nextForm: PortfolioUpdatePayload = { ...form, bg_mode: updated.bg_mode }
+      setForm(nextForm)
+      await refreshPreview(nextForm)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to remove background')
+    }
+  }
+
+  const animVisual = (id: string) => {
+    switch (id) {
+      case 'stars':
+        return {
+          icon: <Sparkles size={16} />,
+          bg: 'radial-gradient(circle at center, #111827, #05070d)',
+          accent: '#e0f2fe',
+        }
+      case 'aurora':
+        return {
+          icon: <Waves size={16} />,
+          bg: 'linear-gradient(120deg, #064e3b, #0e7490, #4c1d95)',
+          accent: '#34d399',
+        }
+      case 'glows':
+        return {
+          icon: <SunMedium size={16} />,
+          bg: 'linear-gradient(135deg, #be185d, #1d4ed8, #d97706)',
+          accent: '#fbbf24',
+        }
+      case 'molecules':
+        return {
+          icon: <Share2 size={16} />,
+          bg: 'radial-gradient(circle at center, #0f172a, #060913)',
+          accent: '#38bdf8',
+        }
+      case 'sakura-petals':
+        return {
+          icon: <Flower2 size={16} />,
+          bg: 'linear-gradient(150deg, #fff5f7, #fbcfe8)',
+          accent: '#db2777',
+        }
+      default:
+        return {
+          icon: <Cpu size={16} />,
+          bg: '#070b12',
+          accent: '#a3e635',
+        }
     }
   }
 
@@ -703,6 +790,173 @@ export function DashboardPage() {
             />
           ))}
         </div>
+      </section>
+
+      {/* 7. Edit Portfolio Background (Static Presets, Upload Image, or Animations) */}
+      <section className="brutal-box space-y-5 p-5 md:p-6">
+        <h2 className="flex items-center gap-2 border-b-2 border-[var(--border)] pb-2 text-lg font-extrabold">
+          <Layers size={18} />
+          <span>{t('bgTitle')}</span>
+        </h2>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {(
+            [
+              {
+                id: 'theme',
+                icon: <Palette size={17} />,
+                title: t('bgModeTheme'),
+                desc: t('bgModeThemeDesc'),
+              },
+              {
+                id: 'preset',
+                icon: <ImageIcon size={17} />,
+                title: t('bgModePreset'),
+                desc: t('bgModePresetDesc'),
+              },
+              {
+                id: 'upload',
+                icon: <Upload size={17} />,
+                title: t('bgModeUpload'),
+                desc: t('bgModeUploadDesc'),
+              },
+              {
+                id: 'animation',
+                icon: <Sparkles size={17} />,
+                title: t('bgModeAnim'),
+                desc: t('bgModeAnimDesc'),
+              },
+            ] as { id: BgMode; icon: React.ReactNode; title: string; desc: string }[]
+          ).map((modeItem) => (
+            <button
+              key={modeItem.id}
+              type="button"
+              onClick={() => setForm({ ...form, bg_mode: modeItem.id })}
+              className={`border-2 p-3.5 text-start transition-colors ${
+                form.bg_mode === modeItem.id
+                  ? 'border-[var(--border)] bg-[var(--invert-bg)] text-[var(--invert-fg)] brutal-shadow'
+                  : 'border-[var(--border-subtle)] bg-[var(--bg)] hover:border-[var(--border)]'
+              }`}
+            >
+              <div className="mb-2 inline-flex h-8 w-8 items-center justify-center border border-current">
+                {modeItem.icon}
+              </div>
+              <div className="text-xs font-extrabold">{modeItem.title}</div>
+              <div className="mt-1 text-[11px] opacity-80">{modeItem.desc}</div>
+            </button>
+          ))}
+        </div>
+
+        {form.bg_mode === 'preset' && (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {bgPresets.map((preset) => {
+              const active = form.bg_preset === preset.id
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => setForm({ ...form, bg_mode: 'preset', bg_preset: preset.id })}
+                  className={`border-2 p-2.5 text-start transition-transform hover:-translate-y-0.5 ${
+                    active
+                      ? 'border-[var(--border)] bg-[var(--surface-alt)] brutal-shadow'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg)]'
+                  }`}
+                >
+                  <div className="relative mb-2 h-24 w-full overflow-hidden border border-[var(--border-subtle)]">
+                    <img
+                      src={preset.data_uri}
+                      alt={lang === 'fa' ? preset.name_fa : preset.name_en}
+                      className="h-full w-full object-cover"
+                    />
+                    {active && (
+                      <span className="absolute end-1.5 top-1.5 inline-flex h-5 w-5 items-center justify-center border border-[var(--border)] bg-[var(--invert-bg)] text-[var(--invert-fg)]">
+                        <Check size={12} strokeWidth={3} />
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs font-extrabold">
+                    {lang === 'fa' ? preset.name_fa : preset.name_en}
+                  </div>
+                </button>
+              )
+            })}
+          </div>
+        )}
+
+        {form.bg_mode === 'upload' && (
+          <div className="space-y-4 border-2 border-dashed border-[var(--border-subtle)] p-5">
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="brutal-btn-primary inline-flex cursor-pointer items-center gap-2 px-4 py-2.5 text-xs">
+                <Upload size={15} />
+                <span>{t('uploadBgBtn')}</span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  onChange={handleBackgroundUpload}
+                  className="hidden"
+                />
+              </label>
+
+              {portfolio.background_url && (
+                <button
+                  type="button"
+                  onClick={handleDeleteBackground}
+                  className="brutal-btn inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-bold"
+                >
+                  <Trash2 size={14} />
+                  <span>{t('removeBgBtn')}</span>
+                </button>
+              )}
+            </div>
+
+            {portfolio.background_url && (
+              <img
+                src={`${portfolio.background_url}?v=${portfolio.updated_at}`}
+                alt="Uploaded Background"
+                className="h-40 w-full max-w-md border-2 border-[var(--border)] object-cover"
+              />
+            )}
+          </div>
+        )}
+
+        {form.bg_mode === 'animation' && (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {bgAnimations.map((anim) => {
+              const active = form.bg_animation === anim.id
+              const vis = animVisual(anim.id)
+              return (
+                <button
+                  key={anim.id}
+                  type="button"
+                  onClick={() => setForm({ ...form, bg_mode: 'animation', bg_animation: anim.id })}
+                  className={`border-2 p-3 text-start transition-transform hover:-translate-y-0.5 ${
+                    active
+                      ? 'border-[var(--border)] bg-[var(--surface-alt)] brutal-shadow'
+                      : 'border-[var(--border-subtle)] bg-[var(--bg)]'
+                  }`}
+                >
+                  <div
+                    className="relative mb-2.5 flex h-16 w-full items-center justify-center border border-[var(--border-subtle)]"
+                    style={{ background: vis.bg, color: vis.accent }}
+                  >
+                    {vis.icon}
+                    {active && (
+                      <span className="absolute end-1.5 top-1.5 inline-flex h-5 w-5 items-center justify-center border border-[var(--border)] bg-[var(--invert-bg)] text-[var(--invert-fg)]">
+                        <Check size={12} strokeWidth={3} />
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs font-extrabold">
+                    {lang === 'fa' ? anim.name_fa : anim.name_en}
+                  </div>
+                  <p className="mt-1 text-[11px] text-[var(--muted)]">
+                    {lang === 'fa' ? anim.description_fa : anim.description_en}
+                  </p>
+                </button>
+              )
+            })}
+          </div>
+        )}
       </section>
 
       {/* Floating Chat-Like Live Preview Popup */}

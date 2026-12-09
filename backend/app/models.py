@@ -3,6 +3,7 @@ from pydantic import BaseModel, Field
 
 
 HtmlMode = Literal["template", "custom", "upload"]
+BgMode = Literal["theme", "preset", "upload", "animation"]
 TemplateId = Literal[
     "brutalist-grid",
     "resume-minimal",
@@ -64,6 +65,9 @@ class PortfolioUpdate(BaseModel):
     html_mode: HtmlMode = "template"
     template_id: TemplateId = "brutalist-grid"
     custom_html: str = ""
+    bg_mode: BgMode = "theme"
+    bg_preset: str = "geometric-horizon"
+    bg_animation: str = "stars"
 
 
 class PortfolioResponse(BaseModel):
@@ -82,6 +86,11 @@ class PortfolioResponse(BaseModel):
     html_mode: HtmlMode
     template_id: TemplateId
     custom_html: str
+    bg_mode: BgMode
+    bg_preset: str
+    bg_animation: str
+    has_bg_image: bool
+    background_url: Optional[str]
     has_uploaded_html: bool
     has_avatar: bool
     has_resume: bool

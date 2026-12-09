@@ -87,3 +87,22 @@ def view_user_avatar(user_id: int):
 
     mime_type, _ = mimetypes.guess_type(str(avatar_path))
     return FileResponse(path=str(avatar_path), media_type=mime_type or "application/octet-stream")
+
+
+@router.get("/{user_id}/background")
+def view_user_background(user_id: int):
+    with get_db() as conn:
+        row = conn.execute(
+            "SELECT bg_filename FROM portfolios WHERE user_id = ?",
+            (user_id,),
+        ).fetchone()
+        if not row or not row["bg_filename"]:
+            raise HTTPException(status_code=404, detail="Background image not found")
+        bg_name = row["bg_filename"]
+
+    bg_path = get_user_dir(user_id) / bg_name
+    if not bg_path.exists():
+        raise HTTPException(status_code=404, detail="Background file missing on disk")
+
+    mime_type, _ = mimetypes.guess_type(str(bg_path))
+    return FileResponse(path=str(bg_path), media_type=mime_type or "application/octet-stream")

@@ -1,4 +1,6 @@
 import type {
+  BgAnimationMeta,
+  BgPresetMeta,
   DiscoverResponse,
   HtmlTemplateMeta,
   Portfolio,
@@ -49,6 +51,8 @@ export const api = {
   },
 
   getTemplates: () => request<{ templates: HtmlTemplateMeta[] }>('/api/portfolio/templates'),
+  getBackgrounds: () =>
+    request<{ presets: BgPresetMeta[]; animations: BgAnimationMeta[] }>('/api/portfolio/backgrounds'),
   getMyPortfolio: () => request<Portfolio>('/api/portfolio/me'),
   updateMyPortfolio: (payload: PortfolioUpdatePayload) =>
     request<Portfolio>('/api/portfolio/me', {
@@ -84,4 +88,11 @@ export const api = {
       body: fd,
     })
   },
+
+  uploadBackground: (file: File) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    return request<Portfolio>('/api/portfolio/upload-background', { method: 'POST', body: fd })
+  },
+  deleteBackground: () => request<Portfolio>('/api/portfolio/background', { method: 'DELETE' }),
 }

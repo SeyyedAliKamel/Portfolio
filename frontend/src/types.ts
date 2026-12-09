@@ -10,6 +10,7 @@ export type Theme =
   | 'emerald'
   | 'sunset'
 export type HtmlMode = 'template' | 'custom' | 'upload'
+export type BgMode = 'theme' | 'preset' | 'upload' | 'animation'
 export type TemplateId =
   | 'brutalist-grid'
   | 'resume-minimal'
@@ -66,6 +67,11 @@ export interface Portfolio {
   html_mode: HtmlMode
   template_id: TemplateId
   custom_html: string
+  bg_mode: BgMode
+  bg_preset: string
+  bg_animation: string
+  has_bg_image: boolean
+  background_url: string | null
   has_uploaded_html: boolean
   has_avatar: boolean
   has_resume: boolean
@@ -92,6 +98,24 @@ export interface PortfolioUpdatePayload {
   html_mode: HtmlMode
   template_id: TemplateId
   custom_html: string
+  bg_mode: BgMode
+  bg_preset: string
+  bg_animation: string
+}
+
+export interface BgPresetMeta {
+  id: string
+  name_fa: string
+  name_en: string
+  data_uri: string
+}
+
+export interface BgAnimationMeta {
+  id: string
+  name_fa: string
+  name_en: string
+  description_fa: string
+  description_en: string
 }
 
 export interface PublicPortfolioCard {
