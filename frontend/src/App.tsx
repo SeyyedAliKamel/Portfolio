@@ -7,14 +7,12 @@ import { AuthPage } from './pages/AuthPage'
 import { DashboardPage } from './pages/DashboardPage'
 import { DiscoverPage } from './pages/DiscoverPage'
 import { HomePage } from './pages/HomePage'
-import { PresentationPage } from './pages/PresentationPage'
 import { UserPanelPage } from './pages/UserPanelPage'
 
-type Page = 'home' | 'discover' | 'auth' | 'panel' | 'dashboard' | 'presentation'
+type Page = 'home' | 'discover' | 'auth' | 'panel' | 'dashboard'
 
 function pathToPage(pathname: string): Page {
   const clean = pathname.replace(/\/+$/, '') || '/'
-  if (clean === '/presentation' || clean === '/slides') return 'presentation'
   if (clean === '/discover') return 'discover'
   if (clean === '/user/panel' || clean === '/panel') return 'panel'
   if (clean === '/user/editor') return 'dashboard'
@@ -28,7 +26,6 @@ function readPortfolioIdFromSearch(): string | undefined {
 }
 
 function pageToPath(page: Page, portfolioId?: string): string {
-  if (page === 'presentation') return '/presentation'
   if (page === 'discover') return '/discover'
   if (page === 'panel') return '/user/panel'
   if (page === 'dashboard') {
@@ -92,7 +89,6 @@ function AppShell() {
       <div className="relative flex-1">
         {page === 'home' && <HomePage onNavigate={(p) => navigate(p)} />}
         {page === 'discover' && <DiscoverPage onNavigate={(p) => navigate(p)} />}
-        {page === 'presentation' && <PresentationPage onNavigate={(p) => navigate(p)} />}
         {page === 'auth' && <AuthPage onSuccess={() => navigate('panel')} />}
         {(page === 'panel' || page === 'dashboard') && authLoading && (
           <main className="mx-auto max-w-7xl px-4 py-10">

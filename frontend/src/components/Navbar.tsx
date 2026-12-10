@@ -10,7 +10,6 @@ import {
   LogOut,
   Moon,
   PenSquare,
-  Presentation,
   Sun,
   Terminal,
   User,
@@ -18,8 +17,8 @@ import {
 import { useApp } from '../context/AppContext'
 
 interface NavbarProps {
-  page: 'home' | 'discover' | 'auth' | 'panel' | 'dashboard' | 'presentation'
-  onNavigate: (page: 'home' | 'discover' | 'auth' | 'panel' | 'dashboard' | 'presentation') => void
+  page: 'home' | 'discover' | 'auth' | 'panel' | 'dashboard'
+  onNavigate: (page: 'home' | 'discover' | 'auth' | 'panel' | 'dashboard') => void
 }
 
 export function Navbar({ page, onNavigate }: NavbarProps) {
@@ -54,7 +53,7 @@ export function Navbar({ page, onNavigate }: NavbarProps) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const go = (target: 'home' | 'discover' | 'auth' | 'panel' | 'dashboard' | 'presentation') => {
+  const go = (target: 'home' | 'discover' | 'auth' | 'panel' | 'dashboard') => {
     setProfileOpen(false)
     onNavigate(target)
   }
@@ -183,19 +182,6 @@ export function Navbar({ page, onNavigate }: NavbarProps) {
 
                     <button
                       type="button"
-                      onClick={() => go('presentation')}
-                      className={`flex w-full items-center gap-2 px-2.5 py-2 text-xs font-bold ${
-                        page === 'presentation'
-                          ? 'bg-[var(--invert-bg)] text-[var(--invert-fg)]'
-                          : 'hover:bg-[var(--surface-alt)]'
-                      }`}
-                    >
-                      <Presentation size={14} />
-                      <span>{t('navPresentation')}</span>
-                    </button>
-
-                    <button
-                      type="button"
                       onClick={() => go('home')}
                       className={`flex w-full items-center gap-2 px-2.5 py-2 text-xs font-bold ${
                         page === 'home'
@@ -249,19 +235,6 @@ export function Navbar({ page, onNavigate }: NavbarProps) {
                     >
                       <Compass size={14} />
                       <span>{t('navDiscover')}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => go('presentation')}
-                      className={`flex w-full items-center gap-2 px-2.5 py-2 text-xs font-bold ${
-                        page === 'presentation'
-                          ? 'bg-[var(--invert-bg)] text-[var(--invert-fg)]'
-                          : 'hover:bg-[var(--surface-alt)]'
-                      }`}
-                    >
-                      <Presentation size={14} />
-                      <span>{t('navPresentation')}</span>
                     </button>
 
                     <button

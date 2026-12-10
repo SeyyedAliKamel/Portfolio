@@ -6,7 +6,7 @@ import { useApp } from '../context/AppContext'
 import type { DiscoverResponse } from '../types'
 
 interface DiscoverPageProps {
-  onNavigate: (page: 'home' | 'discover' | 'auth' | 'panel' | 'dashboard' | 'presentation') => void
+  onNavigate: (page: 'home' | 'discover' | 'auth' | 'panel' | 'dashboard') => void
 }
 
 export function DiscoverPage({ onNavigate }: DiscoverPageProps) {
