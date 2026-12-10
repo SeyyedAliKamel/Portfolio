@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .database import init_db
-from .routers import auth_router, discover_router, panel_router, portfolio_router, public_users_router
+from .routers import ai_router, auth_router, discover_router, panel_router, portfolio_router, public_users_router
 
 
 @asynccontextmanager
@@ -26,6 +26,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(ai_router.router)
 app.include_router(auth_router.router)
 app.include_router(panel_router.router)
 app.include_router(portfolio_router.router)

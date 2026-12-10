@@ -1,4 +1,6 @@
 import type {
+  AiAssistPayload,
+  AiAssistResponse,
   BgAnimationMeta,
   BgPresetMeta,
   DiscoverResponse,
@@ -157,5 +159,15 @@ export const api = {
   deleteBackground: (portfolioId?: string) =>
     request<Portfolio>(withPortfolioId('/api/portfolio/background', portfolioId), {
       method: 'DELETE',
+    }),
+
+  // AI Assistance (Google AI Studio Gemini Flash-Lite)
+  aiStatus: () =>
+    request<{ configured: boolean; model: string; fallback_models: string[] }>('/api/ai/status'),
+  aiAssist: (payload: AiAssistPayload) =>
+    request<AiAssistResponse>('/api/ai/assist', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
     }),
 }

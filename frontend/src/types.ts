@@ -166,3 +166,19 @@ export interface HtmlTemplateMeta {
   description_en: string
   html: string
 }
+
+export interface AiAssistPayload {
+  mode: 'text' | 'code'
+  action: string
+  prompt?: string
+  current_content?: string
+  section_header?: string
+  language?: Lang
+  profile_context?: Record<string, string>
+}
+
+export interface AiAssistResponse {
+  result: string
+  suggested_header: string
+  model_used: string
+}

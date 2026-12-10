@@ -1,4 +1,4 @@
-from typing import List, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional
 from pydantic import BaseModel, Field
 
 
@@ -154,3 +154,22 @@ class DiscoverResponse(BaseModel):
     open_to_job: List[PublicPortfolioCard]
     recently_added: List[PublicPortfolioCard]
     search_results: List[PublicPortfolioCard]
+
+
+AiTargetMode = Literal["text", "code"]
+
+
+class AiAssistRequest(BaseModel):
+    mode: AiTargetMode
+    action: str = Field(..., min_length=1, max_length=60)
+    prompt: str = ""
+    current_content: str = ""
+    section_header: str = ""
+    language: Literal["fa", "en"] = "fa"
+    profile_context: Optional[Dict[str, Any]] = None
+
+
+class AiAssistResponse(BaseModel):
+    result: str
+    suggested_header: str = ""
+    model_used: str

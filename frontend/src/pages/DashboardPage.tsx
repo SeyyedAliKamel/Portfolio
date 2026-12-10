@@ -740,7 +740,23 @@ export function DashboardPage({ portfolioId, onSelectPortfolio, onOpenPanel }: D
               </div>
               <RichTextEditor
                 value={sec.content_html}
+                sectionHeader={sec.header}
+                profileContext={{
+                  full_name: form.full_name,
+                  title: form.title,
+                  bio: form.bio,
+                  location: form.location,
+                  email: form.email,
+                }}
                 onChange={(content_html) => updateSection(idx, { content_html })}
+                onAiApply={(content_html, suggestedHeader) =>
+                  updateSection(
+                    idx,
+                    suggestedHeader && !sec.header.trim()
+                      ? { header: suggestedHeader, content_html }
+                      : { content_html },
+                  )
+                }
               />
             </div>
           ))}
@@ -849,6 +865,13 @@ export function DashboardPage({ portfolioId, onSelectPortfolio, onOpenPanel }: D
             </div>
             <HtmlEditor
               value={form.custom_html}
+              profileContext={{
+                full_name: form.full_name,
+                title: form.title,
+                bio: form.bio,
+                location: form.location,
+                email: form.email,
+              }}
               onChange={(custom_html) => setForm({ ...form, custom_html })}
             />
           </div>
