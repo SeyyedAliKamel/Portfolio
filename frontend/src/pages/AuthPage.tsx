@@ -63,13 +63,10 @@ export function AuthPage({ onSuccess }: AuthPageProps) {
           </button>
         </div>
 
-        <h1 className="mb-2 flex items-center gap-2 text-2xl font-extrabold">
+        <h1 className="mb-6 flex items-center gap-2 text-2xl font-extrabold">
           {mode === 'login' ? <KeyRound size={22} /> : <UserPlus size={22} />}
           <span>{mode === 'login' ? t('authTitleLogin') : t('authTitleRegister')}</span>
         </h1>
-        <p className="mb-6 border-s-2 border-[var(--border)] ps-3 text-xs text-[var(--muted)]">
-          {t('demoHint')}
-        </p>
 
         {error && (
           <div className="mb-4 border-2 border-[var(--border)] bg-[var(--invert-bg)] p-3 text-xs font-bold text-[var(--invert-fg)]">

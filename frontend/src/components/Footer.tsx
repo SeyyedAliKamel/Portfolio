@@ -10,7 +10,7 @@ export function Footer({ onNavigate }: FooterProps) {
 
   return (
     <footer className="relative z-10 mt-14 border-t-2 border-[var(--border)] bg-[var(--surface)]">
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-8 md:grid-cols-3">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 py-8 md:grid-cols-2">
         <div className="space-y-2">
           <div className="flex items-center gap-2 font-mono text-sm font-bold">
             <span className="inline-flex h-7 w-7 items-center justify-center border-2 border-[var(--border)] bg-[var(--invert-bg)] text-[var(--invert-fg)]">
@@ -57,20 +57,11 @@ export function Footer({ onNavigate }: FooterProps) {
             </a>
           </div>
         </div>
-
-        <div className="space-y-2">
-          <div className="font-mono text-xs font-bold uppercase text-[var(--muted)]">
-            {t('footerDemoTitle')}
-          </div>
-          <p className="font-mono text-xs text-[var(--muted)]">{t('demoHint')}</p>
-          <p className="font-mono text-[11px] text-[var(--muted)]">{t('footerStackNote')}</p>
-        </div>
       </div>
 
       <div className="border-t border-[var(--border-subtle)] bg-[var(--bg)] px-4 py-3">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 font-mono text-[11px] text-[var(--muted)]">
           <span>{t('brand')} · 2026</span>
-          <span>{t('freeBadge')}</span>
         </div>
       </div>
     </footer>

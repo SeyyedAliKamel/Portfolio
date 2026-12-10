@@ -75,9 +75,6 @@ export function Navbar({ page, onNavigate }: NavbarProps) {
             <Terminal size={16} />
           </span>
           <span>{t('brand')}</span>
-          <span className="hidden border border-[var(--border)] px-1.5 py-0.5 text-[10px] font-bold sm:inline-block">
-            {t('freeBadge')}
-          </span>
         </button>
 
         <nav className="flex items-center gap-2">
