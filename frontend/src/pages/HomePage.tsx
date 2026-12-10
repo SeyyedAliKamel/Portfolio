@@ -7,6 +7,7 @@ import {
   ImageDown,
   LayoutGrid,
   Palette,
+  Presentation,
   Sparkles,
 } from 'lucide-react'
 import { api } from '../api/client'
@@ -14,7 +15,7 @@ import { useApp } from '../context/AppContext'
 import type { DiscoverResponse } from '../types'
 
 interface HomePageProps {
-  onNavigate: (page: 'home' | 'discover' | 'auth' | 'panel' | 'dashboard') => void
+  onNavigate: (page: 'home' | 'discover' | 'auth' | 'panel' | 'dashboard' | 'presentation') => void
 }
 
 export function HomePage({ onNavigate }: HomePageProps) {
@@ -68,6 +69,15 @@ export function HomePage({ onNavigate }: HomePageProps) {
             >
               <Compass size={16} />
               <span>{t('browseCta')}</span>
+            </button>
+            <button
+              type="button"
+              data-testid="go-presentation-cta"
+              onClick={() => onNavigate('presentation')}
+              className="brutal-btn inline-flex items-center gap-2 px-5 py-2.5 text-sm font-bold"
+            >
+              <Presentation size={16} />
+              <span>{t('navPresentation')}</span>
             </button>
           </div>
 
